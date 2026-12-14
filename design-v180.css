@@ -1,0 +1,80 @@
+/* EVOLV design pass v180 (unslop polish mode + impeccable craft floor + web interface guidelines)
+ * Direction
+ *   Product:   logs training, food and recovery and coaches from the user's own logs, for young gym-goers.
+ *   Character: focused, steady, a little athletic.
+ *   World:     a gym logbook under night lights: graphite neutrals, one clear blue (kept from the brand).
+ *   Moments:   the calorie ring on Home and the set rows in Training carry the colour; chrome stays quiet.
+ *   Signature: tabular figures for every kg, rep, kcal and gram.
+ * Loaded last (design-v180.js keeps it last in the cascade). Consolidates tokens instead of rewriting modules.
+ */
+:root{
+  --ev-space-1:4px;--ev-space-2:8px;--ev-space-3:12px;--ev-space-4:16px;--ev-space-5:20px;--ev-space-6:24px;--ev-space-8:32px;
+  --ev-radius-sm:10px;--ev-radius-md:14px;--ev-radius-lg:18px;
+  --ev-text-xs:12px;--ev-text-sm:13px;--ev-text-md:15px;--ev-text-lg:17px;--ev-text-xl:20px;--ev-text-2xl:28px;
+  --ev-hairline:rgba(255,255,255,.07);
+  --ev-tab-h:60px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+body.light,:root[data-mode="light"]{--ev-hairline:rgba(16,24,32,.10)}
+
+/* ---------- 1. Type: two weights, a short scale, sentence case ---------- */
+body{font-size:var(--ev-text-md);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body :is(h1,.g1-title){font-size:var(--ev-text-2xl)!important;line-height:1.15!important;font-weight:650!important;letter-spacing:-.01em!important;text-wrap:balance}
+body :is(h2){font-size:var(--ev-text-xl)!important;line-height:1.25!important;font-weight:600!important;letter-spacing:0!important;text-wrap:balance}
+body :is(h3){font-size:var(--ev-text-lg)!important;font-weight:600!important;letter-spacing:0!important}
+body :is(b,strong,th,label,.button,button,.chip,.tab,.text-btn,summary){font-weight:600!important}
+body :is(.eyebrow,.v31-tag,.chip){text-transform:none!important;letter-spacing:0!important}
+body .eyebrow{font-size:var(--ev-text-sm)!important;font-weight:600!important;color:var(--muted)!important}
+body :is(small,.muted){font-weight:400!important;letter-spacing:0!important}
+body :is(div,span,p,small)[style*="font-weight:8"],body :is(div,span,p,small)[style*="font-weight:9"]{font-weight:600!important}
+/* Signature: every figure lines up */
+body :is(.c-set,.v30-ring,.macro,.meal small,.ev-price,[class*="kcal"],[class*="stat"],[class*="metric"],[class*="value"],[class*="num"]){font-variant-numeric:tabular-nums}
+
+/* ---------- 2. Colour: neutral hairlines, no glows or hue gradients in the chrome ---------- */
+body .card{border-color:var(--ev-hairline)!important;box-shadow:none!important}
+body :is(.card,.meal,.v31-row) :is(.meal-icon,.v31-icon){box-shadow:none!important}
+body .v82-nav-icon{background:transparent!important;box-shadow:none!important}
+body [class*="glow"],body .button,body .tab{box-shadow:none!important;text-shadow:none!important}
+body #v122DesignStudio .v122-scene{background-image:none!important}
+
+/* ---------- 3. Icons: drop decorative glyph icons in settings rows (titles carry the meaning) ---------- */
+#profile .v31-row>.v31-icon,#profile .meal>.meal-icon{display:none!important}
+#profile .v31-row,#profile .meal{gap:var(--ev-space-3)!important}
+
+/* ---------- 4. Buttons and touch targets (>=44px, primary 48px) ---------- */
+body .button{min-height:48px;border-radius:var(--ev-radius-sm)!important;font-size:var(--ev-text-md)!important;display:inline-flex;align-items:center;justify-content:center}
+body .text-btn{min-height:44px;min-width:44px;padding:0 var(--ev-space-2)!important;display:inline-flex;align-items:center;justify-content:center}
+body :is(button,a,[role="button"],input,select,textarea):focus-visible{outline:2px solid var(--blue)!important;outline-offset:2px!important}
+body :is(button,a){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* ---------- 5. Tab bar: one height, hairline, safe area ---------- */
+:root:root:root body nav.tabs.tabs{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;transform:none!important;border-radius:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;height:calc(var(--ev-tab-h) + var(--safe-bottom))!important;padding:6px 4px var(--safe-bottom)!important;background:var(--surface)!important;border-top:1px solid var(--ev-hairline)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;align-items:flex-start!important}
+:root:root:root body nav.tabs.tabs .tab{flex:1 1 0;min-width:0!important;min-height:48px;gap:2px!important;font-size:11px!important;font-weight:500!important;color:var(--muted)!important;letter-spacing:0!important;padding:0!important}
+:root:root:root body nav.tabs.tabs .tab.active{color:var(--blue)!important;background:transparent!important}
+:root:root:root body .tabs .tab .v82-nav-icon.v82-nav-icon{background:transparent!important;box-shadow:none!important;width:28px!important;height:28px!important;border-radius:8px!important;display:grid;place-items:center;color:inherit!important}
+:root:root:root body .tabs .tab.active .v82-nav-icon.v82-nav-icon{background:color-mix(in srgb,var(--blue) 14%,transparent)!important;color:var(--blue)!important;border-radius:8px!important}
+body .tabs .tab svg{width:20px;height:20px;stroke-width:1.6}
+body .screen{padding-bottom:calc(var(--ev-tab-h) + var(--safe-bottom) + var(--ev-space-6))!important}
+
+/* ---------- 6. Safe areas for iPhone (viewport-fit=cover) ---------- */
+body{padding-top:var(--safe-top)}
+.modal-wrap .modal,.ev-sheet{padding-bottom:calc(var(--ev-space-5) + var(--safe-bottom))!important}
+#toast{bottom:calc(var(--ev-tab-h) + var(--safe-bottom) + var(--ev-space-3))!important}
+/* demo badge sat on top of page titles: move it above the tab bar */
+.g1-status,.g1-demo{top:auto!important;bottom:calc(var(--ev-tab-h) + var(--safe-bottom) + var(--ev-space-2))!important;right:var(--ev-space-3)!important;left:auto!important;transform:none!important;padding:4px 4px 4px 10px!important;font-size:12px!important}
+.g1-demo button{min-height:36px!important;padding:0 12px!important;font-size:12px!important}
+
+/* ---------- 7. Nested radius ---------- */
+body .card{border-radius:var(--ev-radius-lg)!important}
+body :is(.card .card,.card .meal-icon,.card input,.card select,.card textarea){border-radius:var(--ev-radius-sm)!important}
+
+/* ---------- 8. Prototype / developer surfaces hidden from users ---------- */
+.g1-badge,.g1-disabled,#v122DesignStudio,#v82IconPicker,#v160SafeVersion,#v57ConnectionStatus,#v57Backup,#designLabV36{display:none!important}
+
+/* ---------- 9. Motion ---------- */
+body :is(.button,.tab,.text-btn,.card){transition-property:background-color,color,border-color,opacity,transform!important;transition-duration:.15s!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.ev-sheet,.modal{overscroll-behavior:contain}
+
+/* Profile section glyphs (● ◎ ✦ ♡ …) read as placeholder icons: drop them, titles carry the meaning */
+#profile :is(span,div,i):has(> .v124-profile-icon:only-child),#profile .v124-profile-icon{display:none!important}

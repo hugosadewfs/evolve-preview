@@ -1,0 +1,16 @@
+{
+  "brand": { "name": "EVOLV", "tagline": "Optimize your performance." },
+  "color": {
+    "background": "#080B10", "surface": "#111722", "surfaceRaised": "#182130",
+    "primary": "#36A3FF", "primaryGlow": "#8CCBFF", "success": "#51D49A",
+    "warning": "#D991B6", "danger": "#C86B91", "text": "#F5F8FC", "textMuted": "#9CAABD"
+  },
+  "radius": { "card": 16, "button": 14, "pill": 999 },
+  "spacing": { "base": 4, "page": 16, "card": 16, "gap": 12 },
+  "typography": {
+    "family": "Inter", "pageTitle": { "size": 28, "lineHeight": 34, "weight": 700 },
+    "sectionTitle": { "size": 20, "lineHeight": 26, "weight": 600 },
+    "body": { "size": 16, "lineHeight": 22, "weight": 400 },
+    "label": { "size": 12, "lineHeight": 16, "weight": 600 }
+  }
+}

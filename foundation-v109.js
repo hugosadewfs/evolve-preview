@@ -1,0 +1,58 @@
+(function(root){
+'use strict';
+const app=root.Evolv,store=app?.store;if(!store)return;
+root.EvolvReleaseVersion=109;
+const ownerMap=Object.freeze({state:'evolv-store-v109.js',nutrition:'nutrition-v49.js + evolv-store-v109.js',training:'training-v49.js + evolv-store-v109.js',progress:'progress-v49.js + evolv-store-v109.js',coach:'test-foundation-v57.js',profile:'profile-v49.js',navigation:'ux-fixes-v30.js'});
+const sv=()=>String(state.appLanguage==='auto'?navigator.language:state.appLanguage||'en').toLowerCase().startsWith('sv');
+const t=(swedish,english)=>sv()?swedish:english;
+const toast=message=>root.toast?.(message);
+let decorateQueued=false,recalculationSnapshot=null,saveTimer=null;
+function queueDecorate(){if(decorateQueued)return;decorateQueued=true;requestAnimationFrame(()=>{decorateQueued=false;decorate()})}
+function safeButton(button,busy){if(!button)return;button.disabled=Boolean(busy);button.setAttribute('aria-busy',String(Boolean(busy)))}
+function copyYesterday(){
+  const button=document.querySelector('[data-v109-copy-breakfast]');safeButton(button,true);
+  try{const result=store.nutrition.copyYesterdayBreakfast();if(!result.ok){toast(t('Ingen frukost finns registrerad för gårdagen.','No breakfast was logged yesterday.'));return result}root.go?.('nutrition');toast(t('Gårdagens frukost har kopierats.','Yesterday’s breakfast was copied.'));return result}
+  finally{safeButton(button,false)}
+}
+function measurementHistory(){
+  const screen=document.querySelector('#progress.active');if(!screen||screen.querySelector('#v109MeasurementHistory'))return;
+  const current=store.get(),rows=[...current.weightHistory.map(([date,value,id])=>({id,type:'weight',date,value,unit:current.units==='imperial'?'lb':'kg'})),...current.progressMetrics.map(item=>({...item,unit:item.type==='sleep'?'h':item.type==='waist'?'cm':''}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
+  const details=document.createElement('details');details.id='v109MeasurementHistory';details.className='card v109-compact';
+  const summary=document.createElement('summary');summary.textContent=t('Registrerade mätningar','Recorded measurements');details.append(summary);
+  if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=t('Inga mätningar registrerade ännu.','No measurements have been recorded yet.');details.append(empty)}
+  for(const row of rows){const line=document.createElement('div');line.className='v109-history-row';const text=document.createElement('span');text.textContent=row.date+' · '+row.type+' · '+row.value+(row.unit?' '+row.unit:'');const remove=document.createElement('button');remove.type='button';remove.className='text-btn danger';remove.textContent=t('Ta bort','Remove');remove.onclick=()=>{if(row.type==='weight')store.progress.removeWeight(row.id);else store.progress.removeMetric(row.id);details.remove();measurementHistory();toast(t('Registreringen har tagits bort.','The entry was removed.'))};line.append(text,remove);details.append(line)}
+  screen.append(details);
+}
+// Home keeps its date navigation and logging streak; history stays in the domain views.
+function decorate(){measurementHistory()}
+function coachData(current=store.get(),date=store.utils.today()){
+  const totals=store.nutrition.totals(date),validWorkout=item=>store.utils.validDate(item.date)&&item.date<=date,validMetric=item=>store.utils.validDate(item.date)&&item.date<=date&&Number.isFinite(Number(item.value));
+  return{today:{date,calories:totals.cal,protein:totals.protein,carbs:totals.carbs,fat:totals.fat,meals:current.meals.filter(item=>item.date===date).map(item=>({name:item.n,meal:item.m,calories:item.cal,protein:item.p,carbs:item.c,fat:item.f}))},profile:{goal:current.goal||null,weight:current.weight||null,target:current.target||null,proteinTarget:current.proteinTarget||null},workouts:current.workoutLogs.filter(validWorkout).slice(0,8),weight_history:current.weightHistory.filter(([day])=>store.utils.validDate(day)&&day<=date).slice(-30),progress_metrics:current.progressMetrics.filter(validMetric).slice(-40),checkins:(current.checkinHistory||[]).filter(item=>store.utils.validDate(item.date)&&item.date<=date).slice(-14),limitations:['Missing logs do not prove zero intake or inactivity.','No connected wearable data is treated as verified recovery data.']};
+}
+function protectRecalculation(){
+  const originalReset=root.resetOnboarding,originalCancel=root.cancelRecalculatePlanV107,originalFinish=root.finishOnboarding;
+  if(originalReset)root.resetOnboarding=function(){const current=store.get();recalculationSnapshot={age:current.age,sex:current.sex,height:current.height,weight:current.weight,activity:current.activity,goal:current.goal,target:current.target,maintenance:current.maintenance,proteinTarget:current.proteinTarget,setupDone:current.setupDone};return originalReset.apply(this,arguments)};
+  if(originalCancel)root.cancelRecalculatePlanV107=function(){if(recalculationSnapshot)store.profile.patch({...recalculationSnapshot,recalculatingPlan:false});const result=originalCancel.apply(this,arguments);recalculationSnapshot=null;return result};
+  if(originalFinish)root.finishOnboarding=function(){const protectedBefore=store.get(),result=originalFinish.apply(this,arguments),after=store.get();store.update(next=>{for(const key of ['meals','workoutLogs','weightHistory','progressMetrics','shoppingList','savedWorkoutTemplates','coachConversation'])if(!Array.isArray(after[key])&&Array.isArray(protectedBefore[key]))next[key]=protectedBefore[key];next.setupDone=true;next.recalculatingPlan=false},'profile:recalculate-finish');recalculationSnapshot=null;return result};
+}
+function persistVisibleDraft(event){
+  if(!event.target.closest('#training')||!state.workoutDraft)return;
+  const row=event.target.closest('.v30-set'),exerciseNode=event.target.closest('.v30-exercise');
+  if(row&&exerciseNode){
+    const exercises=[...document.querySelectorAll('#training.active .v30-exercise')],exerciseIndex=exercises.indexOf(exerciseNode),rows=[...exerciseNode.querySelectorAll('.v30-set')],setIndex=rows.indexOf(row),draftSet=state.workoutDraft.exercises?.[exerciseIndex]?.sets?.[setIndex];
+    if(draftSet){
+      if(event.target.matches('input[type="number"]')){const fields=[...row.querySelectorAll('.v30-number input[type="number"]')],fieldIndex=fields.indexOf(event.target),value=Math.max(0,Number(event.target.value)||0);if(fieldIndex===0)draftSet.kg=value;if(fieldIndex===1)draftSet.reps=Math.round(value)}
+      if(event.target.matches('input[type="checkbox"]'))draftSet.done=event.target.checked;
+    }
+  }
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>store.training.saveDraft(state.workoutDraft),120);
+}
+root.addEventListener('evolv-storage-error',()=>toast(t('Uppgifterna kunde inte sparas. Befintlig data har behållits.','Your changes could not be saved. Existing data was kept.')));
+root.addEventListener('evolv:home-date-change',queueDecorate);
+document.addEventListener('input',persistVisibleDraft,true);document.addEventListener('change',persistVisibleDraft,true);
+store.subscribe(()=>queueDecorate());
+protectRecalculation();queueDecorate();
+const observer=new MutationObserver(queueDecorate);observer.observe(document.body,{childList:true,subtree:true});
+const css=document.createElement('style');css.textContent='.v109-compact{padding:14px}.v109-compact>h2{margin-bottom:7px}.v109-compact>.button{margin-top:10px}.v109-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-height:48px;border-top:1px solid var(--line);font-size:13px}.v109-history-row span{overflow-wrap:anywhere}.v109-history-row button{min-width:64px}.v109-compact summary{min-height:44px;display:flex;align-items:center;font-weight:850;cursor:pointer}.v109-diary{overflow:hidden}.v109-diary-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.v109-diary-head h2{margin:1px 0 0}.v109-diary-head .eyebrow{margin:0;font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--accent)}.v109-all-days{position:relative}.v109-all-days>summary{min-width:96px;justify-content:center;padding:0 12px;border:1px solid var(--line);border-radius:12px;list-style:none}.v109-all-days>summary::-webkit-details-marker{display:none}.v109-all-days[open] .v109-all-days-list,.v109-all-days[open]>p{position:absolute;z-index:30;right:0;top:50px;width:min(310px,calc(100vw - 48px));max-height:320px;overflow:auto;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 36px rgba(0,0,0,.24)}.v109-diary-stats,.v109-day-total{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.v109-diary-stats>div,.v109-day-total>div{min-width:0;padding:10px 7px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--card));text-align:center}.v109-diary-stats strong,.v109-day-total strong{display:block;font-size:18px;line-height:1.15}.v109-diary-stats span,.v109-day-total span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}.v109-day-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.v109-day{position:relative;min-width:0;min-height:64px;padding:7px 2px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit}.v109-day span,.v109-day strong{display:block}.v109-day span{font-size:11px;text-transform:capitalize;color:var(--muted)}.v109-day strong{font-size:15px;margin-top:3px}.v109-day i{display:block;width:5px;height:5px;margin:5px auto 0;border-radius:50%;background:transparent}.v109-day.tracked i{background:var(--accent)}.v109-day.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}.v109-date-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:12px 0 2px;text-align:center}.v109-icon-button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font-size:25px}.v109-day-total{grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}.v109-day-total strong{font-size:15px}.v109-meal-group{margin-top:13px}.v109-meal-group h3{margin:0 0 4px;font-size:14px}.v109-meal-row,.v109-all-day-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.v109-meal-row span{overflow-wrap:anywhere}.v109-all-day-row{width:100%;padding:0 8px;background:transparent;color:inherit;text-align:left}.v109-empty-day{padding:20px 12px;text-align:center}.v109-empty-day p{margin:6px 0 12px}.v109-averages{margin:14px 0 0;font-size:13px}.v109-all-days-list{display:grid}.v109-diary>.button{width:100%}.v109-activity-list{display:grid;margin-top:8px}.v109-activity-row{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;min-height:58px;border-top:1px solid var(--line)}.v109-activity-row:first-child{border-top:0}.v109-activity-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);font-weight:900}.v109-activity-row strong,.v109-activity-row span{display:block}.v109-activity-row div>span{margin-top:2px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}@media(max-width:360px){.v109-diary-stats strong{font-size:16px}.v109-diary-stats span{font-size:11px}.v109-day-total{grid-template-columns:repeat(2,minmax(0,1fr))}.v109-day{min-height:60px}.v109-day span{font-size:10px}}';document.head.append(css);
+root.EvolvV109={version:109,owners:ownerMap,copyYesterday,coachData,decorate};
+})(typeof window==='object'?window:globalThis);

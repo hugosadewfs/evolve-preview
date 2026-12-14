@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Integritetspolicy – Evolve</title>
+<meta name="robots" content="index,follow">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--text:#17212b;--muted:#5a6773;--line:#dfe5ea;--accent:#1f6fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1015;--text:#e8edf2;--muted:#9aa7b3;--line:#24303b;--accent:#6aaef5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px}
+h2{font-size:19px;line-height:1.3;margin:32px 0 8px}
+h3{font-size:16px;margin:20px 0 4px}
+p,li{color:var(--text)}
+.meta,.note{color:var(--muted);font-size:14px}
+ul{padding-left:20px}
+li{margin:4px 0}
+a{color:var(--accent)}
+nav.lang{display:flex;gap:16px;margin:12px 0 24px;font-size:15px}
+nav.lang a{display:inline-flex;align-items:center;min-height:44px}
+hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-top:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.ph{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:4px;padding:0 3px}
+body.embed nav.lang{position:sticky;top:0;background:var(--bg);margin:0 0 16px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<section id="sv" lang="sv">
+<h1>Integritetspolicy för Evolve</h1>
+<p class="meta">Senast uppdaterad: <span class="ph">[DATUM]</span></p>
+<nav class="lang" aria-label="Språk"><a href="#sv">Svenska</a><a href="#en">English</a></nav>
+
+<p>Evolve är en app för träning, kost och återhämtning med en AI-coach. Den här policyn förklarar vilka uppgifter appen hanterar, var de sparas, när de lämnar din telefon och vilka rättigheter du har enligt dataskyddsförordningen (GDPR).</p>
+
+<h2>1. Vem ansvarar för dina uppgifter</h2>
+<p>Personuppgiftsansvarig är <span class="ph">[FÖRETAGSNAMN UF]</span>, organisationsnummer <span class="ph">[ORG.NR]</span>, <span class="ph">[ADRESS]</span>. Kontakt: <span class="ph">[KONTAKT-EMAIL]</span>.</p>
+
+<h2>2. Kort sammanfattning</h2>
+<ul>
+<li>Allt du loggar (profil, mat, träning, vikt, mått, sömn, steg, foton) sparas <b>lokalt på din enhet</b>. Vi har inget användarkonto och ingen molnsynk, och vi kan inte se dina loggar.</li>
+<li>Uppgifter lämnar telefonen bara när du använder en funktion som kräver det: AI-funktioner, matsökning och streckkoder samt köp.</li>
+<li>Vi säljer aldrig dina uppgifter och använder dem inte för reklam.</li>
+<li>Du kan när som helst exportera eller radera all data i appen under <b>Profil → Data och integritet</b>.</li>
+</ul>
+
+<h2>3. Uppgifter som sparas på din enhet</h2>
+<p>Appen sparar uppgifterna i appens lokala lagring (webbvyns lagring och en lokal databas för foton) på din telefon:</p>
+<ul>
+<li>Profil: förnamn, e-postadress (om du anger den), land, språk, kön, ålder, längd, vikt, mål och aktivitetsnivå.</li>
+<li>Loggar: måltider och näringsvärden, träningspass, set och vikter, vikt och kroppsmått, sömn, steg, vatten och upplevd återhämtning.</li>
+<li>Foton som du själv lägger till, till exempel progressbilder och måltidsbilder.</li>
+<li>Inställningar, favoriter och mallar.</li>
+</ul>
+<p>Flera av dessa uppgifter är <b>hälsouppgifter</b>, som är en känslig kategori enligt GDPR (artikel 9). De stannar på din enhet om du inte själv väljer en AI-funktion (se avsnitt 5). Om du avinstallerar appen raderas den lokala lagringen av iOS.</p>
+
+<h2>4. Kamera och bilder</h2>
+<p>Appen ber om tillgång till kameran och bildbiblioteket först när du väljer att skanna en streckkod, fota en måltid eller lägga till en bild. Streckkoden läses av på enheten. Bilder skickas bara vidare om du aktivt startar en AI-analys av bilden (avsnitt 5). Du kan återkalla behörigheten i iOS Inställningar.</p>
+
+<h2>5. AI-funktioner (OpenAI)</h2>
+<p>När du använder AI-coachen, AI-analys av måltidsfoto eller näringsetikett, AI-recept eller "laga med det du har" skickas följande via vår server till OpenAI:</p>
+<ul>
+<li>din fråga eller beskrivning och, för coachen, de senaste konversationsraderna</li>
+<li>ett utdrag ur dina loggar som behövs för svaret (t.ex. träning, kost, vikt, sömn och mål)</li>
+<li>bilden du valt att analysera</li>
+<li>valt språk</li>
+</ul>
+<p>Vår server sparar inte innehållet i frågorna, svaren eller bilderna. Förfrågningar skickas med inställningen att OpenAI inte ska lagra dem för senare användning (<code>store: false</code>). Enligt OpenAI:s villkor för API:et används data från API:et inte för att träna deras modeller som standard, men den kan sparas hos OpenAI i upp till 30 dagar för att upptäcka missbruk. OpenAI (OpenAI, L.L.C., USA) är vårt personuppgiftsbiträde. Överföringen till USA sker med stöd av <span class="ph">[KONTROLLERA: EU–US Data Privacy Framework och/eller EU:s standardavtalsklausuler i OpenAI:s personuppgiftsbiträdesavtal]</span>.</p>
+<p>AI-svaren är uppskattningar och allmän information. De är inte medicinsk rådgivning och ersätter inte vård.</p>
+<p>Appens gränssnittstexter kan översättas med AI. Då skickas bara appens egna texter, inga personuppgifter.</p>
+
+<h2>6. Matsökning, streckkoder och övningar</h2>
+<ul>
+<li><b>Open Food Facts</b>: när du söker efter livsmedel eller skannar en streckkod skickas sökordet eller streckkoden direkt från appen till Open Food Facts (en öppen databas, Frankrike). De ser då din IP-adress, enligt <a href="https://world.openfoodfacts.org/privacy" rel="noopener">Open Food Facts integritetspolicy</a>.</li>
+<li><b>UPCitemdb</b>: om en streckkod saknas i Open Food Facts kan vår server slå upp den hos UPCitemdb. Bara streckkoden skickas.</li>
+<li><b>Övningsdata och kodbibliotek</b>: appen kan hämta övningsinformation från ExerciseDB (oss.exercisedb.dev) och ett hjälpbibliotek för streckkodsläsning från jsDelivr (cdn.jsdelivr.net). De ser då din IP-adress men inga loggar.</li>
+<li>Länkar till externa källor (t.ex. 1177, Livsmedelsverket eller YouTube) öppnas på respektive webbplats, där deras villkor gäller.</li>
+</ul>
+
+<h2>7. Köp och prenumeration (Apple)</h2>
+<p>Evolve Premium köps via Apples köp i appen. Betalningen hanteras helt av Apple och vi får aldrig se dina kortuppgifter. För att låsa upp Premium tar vi emot Apples signerade köpinformation (produkt, transaktions-id, köp- och utgångsdatum) och kontrollerar den på vår server. Det sparas kopplat till appens slumpmässiga installations-id så länge prenumerationen gäller, och högst 30 dagar efter att den löpt ut. Prenumerationen hanterar du och säger upp i iOS Inställningar → Apple-ID → Prenumerationer.</p>
+
+<h2>8. Teknisk information på vår server</h2>
+<p>För att skydda tjänsten mot missbruk och hålla kostnaderna nere skapar appen ett slumpmässigt installations-id och en signerad nyckel. Vår server sparar då:</p>
+<ul>
+<li>installations-id och antal AI-anrop per dag (sparas i högst 2 dygn)</li>
+<li>en envägskrypterad (hashad) version av din IP-adress för begränsning av antal anrop (sparas i högst 2 dygn)</li>
+<li>status för en verifierad prenumeration (se avsnitt 7)</li>
+</ul>
+<p>Servern körs hos <span class="ph">[HOSTINGLEVERANTÖR, t.ex. Cloudflare]</span>, som är vårt personuppgiftsbiträde.</p>
+
+<h2>9. Säkerhetskopia (export och import)</h2>
+<p>Du kan exportera en säkerhetskopia som en fil. Filen innehåller dina loggar och kan innehålla hälsouppgifter och foton. Den sparas där du väljer och vi har ingen tillgång till den. Var försiktig med vem du delar den med. Vid import läses filen bara in på din enhet.</p>
+
+<h2>10. Rättslig grund</h2>
+<table>
+<tr><th>Ändamål</th><th>Rättslig grund</th></tr>
+<tr><td>Erbjuda appens funktioner som du ber om</td><td>Avtal (art. 6.1 b)</td></tr>
+<tr><td>Behandla hälsouppgifter i AI-funktioner</td><td>Ditt uttryckliga samtycke (art. 6.1 a och 9.2 a), som du ger när du startar funktionen och kan återkalla genom att sluta använda den</td></tr>
+<tr><td>Missbruksskydd, begränsning av anrop och säkerhet</td><td>Berättigat intresse (art. 6.1 f)</td></tr>
+<tr><td>Kontrollera köp</td><td>Avtal (art. 6.1 b) och rättslig förpliktelse för bokföring (art. 6.1 c)</td></tr>
+</table>
+
+<h2>11. Dina rättigheter</h2>
+<p>Du har rätt att få tillgång till, rätta, radera och flytta dina uppgifter, att begränsa eller invända mot behandling och att återkalla samtycke. Eftersom loggarna bara finns på din enhet kan du själv exportera dem (Profil → Data och integritet → Exportera) och radera dem (Radera all data). För uppgifter på vår server, kontakta <span class="ph">[KONTAKT-EMAIL]</span> och ange gärna ditt installations-id, som visas under Data och integritet. Du har också rätt att klaga hos Integritetsskyddsmyndigheten (IMY), <a href="https://www.imy.se" rel="noopener">imy.se</a>.</p>
+
+<h2>12. Ålder</h2>
+<p>Evolve är avsedd för personer som är minst <span class="ph">[ÅLDERSGRÄNS, t.ex. 13]</span> år. Om du är yngre behöver du en vårdnadshavares godkännande.</p>
+
+<h2>13. Ändringar</h2>
+<p>Vi uppdaterar policyn när appen ändras. Datumet högst upp visar senaste versionen. Vid större ändringar meddelar vi det i appen.</p>
+
+<h2>14. Kontakt</h2>
+<p><span class="ph">[FÖRETAGSNAMN UF]</span> · <span class="ph">[KONTAKT-EMAIL]</span></p>
+</section>
+
+<hr>
+
+<section id="en" lang="en">
+<h1>Evolve Privacy Policy</h1>
+<p class="meta">Last updated: <span class="ph">[DATE]</span></p>
+<nav class="lang" aria-label="Language"><a href="#sv">Svenska</a><a href="#en">English</a></nav>
+
+<p>Evolve is a training, nutrition and recovery app with an AI coach. This policy explains what data the app handles, where it is stored, when it leaves your phone and your rights under the GDPR.</p>
+
+<h2>1. Who is responsible</h2>
+<p>The data controller is <span class="ph">[COMPANY NAME UF]</span>, company reg. no. <span class="ph">[ORG NO]</span>, <span class="ph">[ADDRESS]</span>. Contact: <span class="ph">[CONTACT EMAIL]</span>.</p>
+
+<h2>2. Summary</h2>
+<ul>
+<li>Everything you log (profile, food, training, weight, measurements, sleep, steps, photos) is stored <b>locally on your device</b>. There is no user account or cloud sync, and we cannot see your logs.</li>
+<li>Data only leaves your phone when you use a feature that needs it: AI features, food search and barcodes, and purchases.</li>
+<li>We never sell your data or use it for advertising.</li>
+<li>You can export or delete all data at any time under <b>Profile → Data &amp; privacy</b>.</li>
+</ul>
+
+<h2>3. Data stored on your device</h2>
+<p>The app keeps the following in its local storage (web view storage and a local photo database) on your phone:</p>
+<ul>
+<li>Profile: first name, email (if provided), country, language, sex, age, height, weight, goals and activity level.</li>
+<li>Logs: meals and nutrition, workouts, sets and weights, body weight and measurements, sleep, steps, water and perceived recovery.</li>
+<li>Photos you add yourself, such as progress and meal photos.</li>
+<li>Settings, favourites and templates.</li>
+</ul>
+<p>Several of these are <b>health data</b>, which is a special category under the GDPR (Article 9). They stay on your device unless you choose an AI feature (section 5). Uninstalling the app makes iOS delete the local storage.</p>
+
+<h2>4. Camera and photos</h2>
+<p>The app asks for camera and photo library access only when you scan a barcode, photograph a meal or add a picture. Barcodes are read on the device. Photos are only sent if you actively start an AI analysis (section 5). You can revoke access in iOS Settings.</p>
+
+<h2>5. AI features (OpenAI)</h2>
+<p>When you use the AI coach, AI meal photo or nutrition label analysis, AI recipes or the pantry recipe feature, the following is sent through our server to OpenAI:</p>
+<ul>
+<li>your question or description and, for the coach, the most recent conversation lines</li>
+<li>an extract of your logs needed for the answer (e.g. training, nutrition, weight, sleep and goals)</li>
+<li>the image you choose to analyse</li>
+<li>your selected language</li>
+</ul>
+<p>Our server does not store the content of questions, answers or images. Requests are sent with the setting that OpenAI should not store them for later use (<code>store: false</code>). Under OpenAI's API terms, API data is not used to train their models by default, but OpenAI may keep it for up to 30 days for abuse monitoring. OpenAI (OpenAI, L.L.C., USA) acts as our processor. The transfer to the USA relies on <span class="ph">[CHECK: EU–US Data Privacy Framework and/or EU Standard Contractual Clauses in OpenAI's DPA]</span>.</p>
+<p>AI answers are estimates and general information. They are not medical advice and do not replace healthcare.</p>
+<p>Interface text may be translated by AI. Only the app's own text is sent, never personal data.</p>
+
+<h2>6. Food search, barcodes and exercises</h2>
+<ul>
+<li><b>Open Food Facts</b>: food searches and scanned barcodes are sent directly from the app to Open Food Facts (an open database, France), which sees your IP address under the <a href="https://world.openfoodfacts.org/privacy" rel="noopener">Open Food Facts privacy policy</a>.</li>
+<li><b>UPCitemdb</b>: if a barcode is missing from Open Food Facts, our server may look it up at UPCitemdb. Only the barcode is sent.</li>
+<li><b>Exercise data and code libraries</b>: the app may load exercise information from ExerciseDB (oss.exercisedb.dev) and a barcode helper library from jsDelivr (cdn.jsdelivr.net). They see your IP address but none of your logs.</li>
+<li>Links to external sources (e.g. 1177, the Swedish Food Agency or YouTube) open on those sites, where their terms apply.</li>
+</ul>
+
+<h2>7. Purchases and subscriptions (Apple)</h2>
+<p>Evolve Premium is bought through Apple In-App Purchase. Apple handles the payment and we never see your card details. To unlock Premium we receive Apple's signed purchase information (product, transaction ID, purchase and expiry dates) and verify it on our server. It is stored against the app's random installation ID while the subscription is active, and for at most 30 days after it expires. You manage and cancel the subscription in iOS Settings → Apple ID → Subscriptions.</p>
+
+<h2>8. Technical data on our server</h2>
+<p>To protect the service against abuse and keep costs down, the app creates a random installation ID and a signed key. Our server stores:</p>
+<ul>
+<li>the installation ID and the number of AI requests per day (kept for at most 2 days)</li>
+<li>a one-way hashed version of your IP address for rate limiting (kept for at most 2 days)</li>
+<li>verified subscription status (see section 7)</li>
+</ul>
+<p>The server runs on <span class="ph">[HOSTING PROVIDER, e.g. Cloudflare]</span>, which acts as our processor.</p>
+
+<h2>9. Backups (export and import)</h2>
+<p>You can export a backup file. It contains your logs and may include health data and photos. It is saved where you choose and we have no access to it, so be careful who you share it with. Imports are read only on your device.</p>
+
+<h2>10. Legal basis</h2>
+<table>
+<tr><th>Purpose</th><th>Legal basis</th></tr>
+<tr><td>Providing the app features you request</td><td>Contract (Art. 6(1)(b))</td></tr>
+<tr><td>Processing health data in AI features</td><td>Your explicit consent (Art. 6(1)(a) and 9(2)(a)), given when you start the feature and withdrawn by stopping use</td></tr>
+<tr><td>Abuse protection, rate limiting and security</td><td>Legitimate interest (Art. 6(1)(f))</td></tr>
+<tr><td>Verifying purchases</td><td>Contract (Art. 6(1)(b)) and legal bookkeeping obligations (Art. 6(1)(c))</td></tr>
+</table>
+
+<h2>11. Your rights</h2>
+<p>You have the right to access, rectify, erase and port your data, to restrict or object to processing, and to withdraw consent. Because your logs exist only on your device, you can export them yourself (Profile → Data &amp; privacy → Export) and delete them (Delete all data). For data on our server, contact <span class="ph">[CONTACT EMAIL]</span> and include your installation ID, which is shown under Data &amp; privacy. You may also complain to the Swedish Authority for Privacy Protection (IMY), <a href="https://www.imy.se" rel="noopener">imy.se</a>.</p>
+
+<h2>12. Age</h2>
+<p>Evolve is intended for people aged at least <span class="ph">[AGE LIMIT, e.g. 13]</span>. If you are younger, you need a parent's or guardian's permission.</p>
+
+<h2>13. Changes</h2>
+<p>We update this policy when the app changes. The date at the top shows the latest version. Significant changes are announced in the app.</p>
+
+<h2>14. Contact</h2>
+<p><span class="ph">[COMPANY NAME UF]</span> · <span class="ph">[CONTACT EMAIL]</span></p>
+</section>
+</main>
+<script>
+if(/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
+if(/[?&]lang=en/.test(location.search)&&!location.hash)location.hash='en';
+</script>
+</body>
+</html>
