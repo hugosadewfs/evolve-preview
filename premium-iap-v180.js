@@ -26,6 +26,8 @@
 
   const ent = { active: false, productId: null, expiresAt: null, jws: null, checked: false, error: null };
   const prices = {};
+  // Full StoreKit product info (localized price, numeric price, currency, introductory offer) keyed by product id.
+  const offers = {};
 
   function activePurchase(list){
     const now = Date.now();
@@ -79,35 +81,44 @@
 
   async function loadPrices(){
     const np = store(); if (!np || Object.keys(prices).length) return;
-    try { const res = await np.getProducts({ productIdentifiers: IDS, productType: 'subs' }); for (const p of (res && res.products) || []) prices[p.identifier] = p.priceString; } catch {}
+    try {
+      const res = await np.getProducts({ productIdentifiers: IDS, productType: 'subs' });
+      for (const p of (res && res.products) || []) {
+        prices[p.identifier] = p.priceString;
+        offers[p.identifier] = { priceString: p.priceString, price: Number(p.price), currencyCode: p.currencyCode || null, intro: p.introductoryPrice || null, introEligibility: p.introEligibility };
+      }
+    } catch {}
   }
   function priceFor(p){ return prices[p.id] || p.fallbackPrice; }
 
-  async function purchase(productId){
+  // ui (optional) lets another surface (the Premium page) show status/busy/success; default = the legacy sheet.
+  async function purchase(productId, ui){
     const np = store(); if (!np) return false;
     const status = document.getElementById('evPremiumStatus');
-    const busy = on => document.querySelectorAll('#evPremium .ev-btn').forEach(b => { b.disabled = on; });
-    busy(true); if (status) status.textContent = t('Öppnar App Store…', 'Opening the App Store…');
+    const say = msg => { if (ui && ui.status) ui.status(msg); else if (status) status.textContent = msg; };
+    const busy = on => { if (ui && ui.busy) ui.busy(on); else document.querySelectorAll('#evPremium .ev-btn').forEach(b => { b.disabled = on; }); };
+    busy(true); say(t('Öppnar App Store…', 'Opening the App Store…'));
     try {
       const appAccountToken = root.EvolvApi?.installId?.();
       await np.purchaseProduct({ productIdentifier: productId, productType: 'subs', quantity: 1, appAccountToken });
       await refresh();
-      if (ent.active) { closeSheet(); rerender(); root.toast?.(t('Premium är aktivt. Tack!', 'Premium is active. Thank you!')); return true; }
-      if (status) status.textContent = t('Köpet är inte klart än. Om det väntar på godkännande låses Premium upp när det är klart.', 'The purchase is not complete yet. If it is waiting for approval, Premium unlocks when it is done.');
+      if (ent.active) { closeSheet(); if (ui && ui.success) ui.success(); rerender(); root.toast?.(t('Premium är aktivt. Tack!', 'Premium is active. Thank you!')); return true; }
+      say(t('Köpet är inte klart än. Om det väntar på godkännande låses Premium upp när det är klart.', 'The purchase is not complete yet. If it is waiting for approval, Premium unlocks when it is done.'));
     } catch (e) {
       const msg = String(e && (e.message || e.code) || e);
-      if (status) status.textContent = /cancel/i.test(msg) ? t('Köpet avbröts.', 'Purchase cancelled.') : t('Köpet gick inte igenom. Försök igen.', 'The purchase did not go through. Please try again.');
+      say(/cancel/i.test(msg) ? t('Köpet avbröts.', 'Purchase cancelled.') : t('Köpet gick inte igenom. Försök igen.', 'The purchase did not go through. Please try again.'));
     } finally { busy(false); }
     return false;
   }
-  async function restore(){
+  async function restore(ui){
     const np = store(); if (!np) return;
     const status = document.getElementById('evPremiumStatus');
-    if (status) status.textContent = t('Återställer köp…', 'Restoring purchases…');
+    const say = msg => { if (ui && ui.status) ui.status(msg); else if (status) status.textContent = msg; };
+    say(t('Återställer köp…', 'Restoring purchases…'));
     try { await np.restorePurchases(); } catch {}
     await refresh();
-    if (status) status.textContent = ent.active ? t('Premium återställt.', 'Premium restored.') : t('Inget aktivt Premium hittades för ditt Apple-ID.', 'No active Premium found for your Apple ID.');
-    if (ent.active) { rerender(); setTimeout(closeSheet, 900); }
+    say(ent.active ? t('Premium återställt.', 'Premium restored.') : t('Inget aktivt Premium hittades för ditt Apple-ID.', 'No active Premium found for your Apple ID.'));
+    if (ent.active) { rerender(); if (ui && ui.success) setTimeout(ui.success, 900); setTimeout(closeSheet, 900); }
   }
   async function manage(){ const np = store(); if (np) { try { await np.manageSubscriptions(); } catch {} } }
 
@@ -120,6 +131,11 @@
   }
 
   function openPremium(){
+    // The full Premium sales page (premium-page-v210.js) replaces the old sheet when it is loaded.
+    if (root.EvolvPremiumPage?.open) return root.EvolvPremiumPage.open();
+    return openPremiumSheet();
+  }
+  function openPremiumSheet(){
     if (!S()) return;
     const native = Boolean(store());
     const body = document.createElement('div');
@@ -177,5 +193,10 @@
   refresh().then(() => { if (ent.active) rerender(); });
 
   root.EvolvEntitlement = Object.freeze({ isActive: () => ent.active, jws: () => ent.jws, productId: () => ent.productId, expiresAt: () => ent.expiresAt, refresh });
-  root.EvolvPremiumV180 = Object.freeze({ version: 180, openPremium, startPremium, purchase, restore, manage, refresh, products: PRODUCTS });
+  // Read-only product info for the Premium page. fromStore=false in the browser: prices are then config placeholders.
+  async function productInfo(){
+    await loadPrices();
+    return PRODUCTS.map(p => { const o = offers[p.id]; return { key: p.key, id: p.id, fromStore: Boolean(o), priceString: o ? o.priceString : p.fallbackPrice, amount: o ? o.price : Number(p.fallbackAmount), currency: (o && o.currencyCode) || p.fallbackCurrency || 'SEK', intro: o ? o.intro : null, introEligibility: o ? o.introEligibility : undefined }; });
+  }
+  root.EvolvPremiumV180 = Object.freeze({ version: 180, openPremium, openPremiumSheet, startPremium, purchase, restore, manage, refresh, productInfo, isNative: () => Boolean(store()), entitlement: () => Object.assign({}, ent, { jws: undefined }), products: PRODUCTS });
 })(window);

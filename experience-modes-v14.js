@@ -6,7 +6,7 @@
   style.textContent=`
     .experience-grid{display:grid;gap:10px;margin-top:16px}
     .experience-card{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--text);cursor:pointer}
-    .experience-card:hover,.experience-card:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
+    .experience-card:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}@media (hover:hover){.experience-card:hover{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}}
     .experience-card.selected{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 11%,var(--surface))}
     .experience-icon{flex:0 0 43px;width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:var(--raised);color:var(--glow);font-size:20px}
     .experience-card b{display:block;font-size:15px}.experience-card small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:3px}

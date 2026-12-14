@@ -1,0 +1,62 @@
+/* EVOLV app-wide polish v210: WKWebView behaviour (Part C) + motion (Part B). Loaded last so it can override older modules. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;interpolate-size:allow-keywords}
+body{overscroll-behavior-y:none}
+/* iOS zooms on focus when a field is under 16px */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
+.set-grid input,.set-stepper input{font-size:16px!important;padding-left:2px;padding-right:2px}
+/* no double-tap zoom on taps, +/- steppers included */
+button,a,summary,label,select,[role=button],[onclick],.tab,.card[onclick],.metric,.chip,.button,.text-btn,.ev-btn,.ev-plan,.ev-close{touch-action:manipulation}
+/* scrollable overlays keep their scroll to themselves */
+.modal,.modal-wrap,.ev-sheet,.ev-sheet-wrap,.v41-sheet,.v41-modal,.v42-modal,.s63-overlay,.recipe-modal,#messages,#chatText,.chat-input,.coach-prompts,.v27-food-chips{overscroll-behavior:contain}
+.coach-prompts,.v27-food-chips,.v110-progress-tabs{overscroll-behavior-x:contain}
+/* horizontal strips snap */
+.coach-prompts,.v27-food-chips,.v110-progress-tabs{scroll-snap-type:x mandatory}
+.coach-prompts>*,.v27-food-chips>*,.v110-progress-tabs>*{scroll-snap-align:start}
+/* press feedback (uses the independent "scale" property so existing transforms keep working) */
+button,.button,.tab,.chip,.text-btn,.ev-btn,.ev-plan,.ev-close,.card[onclick],.metric[onclick],.coach-prompts button,.range button,.fab,.send,[role=button]{transition-property:scale,background-color,border-color,color,opacity;transition-duration:.15s;transition-timing-function:ease-out}
+button:active,.button:active,.tab:active,.chip:active,.text-btn:active,.ev-btn:active,.ev-plan:active,.ev-close:active,.card[onclick]:active,.metric[onclick]:active,.coach-prompts button:active,.range button:active,.fab:active,.send:active,[role=button]:active{scale:.97}
+button:disabled:active,.ev-btn[disabled]:active{scale:1}
+/* dialogs, sheets and modals: scale .97 + opacity, 250ms (never from 0) */
+@keyframes ev-pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes ev-fade{from{opacity:0}to{opacity:1}}
+.modal,.ev-sheet,.v41-sheet,.s63-card,.recipe-modal{animation:ev-pop .25s cubic-bezier(.32,.72,0,1) both!important;transform-origin:50% 100%}
+.modal-wrap.open,.ev-sheet-wrap,.v41-modal,.s63-overlay{animation:ev-fade .25s cubic-bezier(.32,.72,0,1) both}
+/* screens: only transform/opacity */
+.screen.active{animation-timing-function:cubic-bezier(.32,.72,0,1)}
+/* progress bars: scaleX instead of width where the markup allows (width transitions removed) */
+@keyframes ev-grow{from{transform:scaleX(0)}to{transform:none}}
+/* smooth accordions */
+details{interpolate-size:allow-keywords}
+@supports selector(::details-content){details::details-content{block-size:0;overflow:clip;transition:block-size .3s cubic-bezier(.32,.72,0,1),content-visibility .3s allow-discrete}details[open]::details-content{block-size:auto}}
+/* error state + shake */
+.ev-invalid{box-shadow:0 0 0 2px rgba(255,107,97,.65)!important;border-color:transparent!important}
+.ev-shake{animation:ev-shake .36s linear}
+@keyframes ev-shake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-10px)}80%{transform:translateX(10px)}}
+/* instant theme switch: no cross-fade while colours swap */
+.ev-no-transition,.ev-no-transition *,.ev-no-transition *::before,.ev-no-transition *::after{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  button:active,.button:active,.tab:active,.chip:active,.ev-btn:active,[role=button]:active{scale:1}
+  .ev-shake,.modal,.ev-sheet,.v41-sheet,.s63-card,.recipe-modal,.modal-wrap.open,.ev-sheet-wrap,.v41-modal,.s63-overlay{animation:none!important}
+}
+
+/* ===== part F ===== */
+/* one neutral hue (~215deg) + muted status colours for the whole app; overrides the inline :root tokens */
+:root{--n-950:#05070a;--n-900:#080b10;--n-850:#0e1217;--n-800:#111722;--n-700:#182130;--n-600:#263142;--n-400:#8c96a3;--accent:#3a9dff;
+  --ok:#52c29a;--warn:#e3bf6a;--err:#ef7a70;--green:#52c29a;--amber:#e3bf6a;--red:#ef7a70}
+html{overflow-x:clip}
+body{overflow-wrap:anywhere}
+.phone{min-height:100vh;min-height:100svh}
+.ev-sheet{max-height:92vh;max-height:92svh}.ev-sheet.ev-full{height:92vh;height:92svh}
+.v41-sheet{max-height:94vh;max-height:94svh}
+.ev-invalid{box-shadow:0 0 0 2px rgba(239,122,112,.65)!important}
+/* focus rings are never removed: accent ring on keyboard focus */
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+/* button labels stay on one line; the layout adapts around them */
+.button,.ev-btn,.text-btn,.chip,.range button,.coach-prompts button,.tab{white-space:nowrap}
+.button,.ev-btn{max-width:100%}
+/* tinted shadows on coloured surfaces */
+.button:not(.secondary),.ev-btn-primary,.send{box-shadow:0 10px 22px -12px rgba(58,157,255,.55)}
+/* the active tab indicator hangs outside the icon/label column */
+.tab{position:relative}
+.tab.active::before{content:"";position:absolute;top:-11px;left:50%;width:22px;height:3px;border-radius:2px;background:var(--accent);translate:-50% 0}

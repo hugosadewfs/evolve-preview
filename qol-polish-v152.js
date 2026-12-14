@@ -50,7 +50,7 @@
     #coach .message,#coach .coach-message,#coach .response{font-size:14px!important;line-height:1.52!important;max-width:100%}
     #coach .chat-input{width:100%!important;max-width:100%!important;gap:8px!important;padding-inline:0!important}
     #coach #chatText{min-height:48px!important;max-height:120px!important;padding:12px 14px!important;font-size:16px!important;line-height:1.4!important;resize:none}
-    #progress .v110-progress-tabs{scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;padding:1px 0 8px!important}
+    #progress .v110-progress-tabs{scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;padding:1px 0 8px!important}
     #progress .v110-progress-tabs::-webkit-scrollbar{display:none}
     #progress .v110-progress-tabs button{scroll-snap-align:start;flex:0 0 auto;font-size:12.5px!important;padding-inline:12px!important}
     #progress .range{min-width:0;overflow:hidden}
