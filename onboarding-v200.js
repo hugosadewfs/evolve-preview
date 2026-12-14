@@ -1,4 +1,6 @@
-/* EVOLV onboarding v200 – MacroFactor-style first-run setup.
+/* EVOLV onboarding v200 (+v220 tips) – MacroFactor-style first-run setup.
+ * v220: goal first, name + plan name early, account/consent last after a results preview, progress starts at ~20 %,
+ * real build checklist, neutral default hints, small selection celebration. Formulas unchanged.
  * One question per screen, three sections (Grunder, Mål, Program), offline TDEE + macro maths.
  * Rendered in a Shadow DOM so the app's many MutationObservers/localisation passes and global
  * !important styles never touch it, and its styles never leak into the app.
@@ -52,8 +54,8 @@ const opt=(list,key)=>list.find(x=>x[0]===String(key));
 const now=new Date();
 const defaults=()=>({name:'',email:'',consent:false,sex:'',birth:{y:now.getFullYear()-25,m:0,d:1},heightCm:175,heightUnit:'cm',weightKg:75,weightUnit:'kg',bodyFat:'',freq:'',daily:'',lift:'',cardio:'',goal:'',goalWeightKg:null,ratePct:null,diet:'balanced',protein:'2',days:null,length:'60',location:'',equipment:null,dist:'even',done:{basics:false,goal:false,program:false},asked:[]});
 let A=defaults(),mode='new',index=0,host=null,shadow=null,stage=null,busy=false;
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(d&&d.v===1&&d.a){A=Object.assign(defaults(),d.a);return d.i||0}}catch(e){}return 0}
-function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,a:A,i:index,mode}))}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(d&&d.a&&(d.v===1||d.v===2)){A=Object.assign(defaults(),d.a);if(d.v===2)return d.id||'welcome';return oldFlowV1()[d.i||0]||'welcome'}}catch(e){}return 'welcome'}
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({v:2,a:A,id:current(),i:index,mode}))}catch(e){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 
 /* ---------- maths ---------- */
@@ -100,15 +102,22 @@ function distribute(target,days,floor){
 }
 
 /* ---------- flow ---------- */
-const SECTION_OF={sex:0,birth:0,height:0,weight:0,bodyfat:0,freq:0,daily:0,lift:0,cardio:0,tdee:0,goal:1,goalweight:1,rate:1,summary:1,diet:2,protein:2,days:2,length:2,location:2,equipment:2,dist:2};
+const SECTION_OF={goal:0,name:0,sex:0,birth:0,height:0,weight:0,bodyfat:0,freq:0,daily:0,lift:0,cardio:0,tdee:0,goalweight:1,rate:1,summary:1,diet:2,protein:2,days:2,length:2,location:2,equipment:2,dist:2};
 function flow(){
-  const f=[];if(mode==='new')f.push('welcome','account');
-  f.push('road0','sex','birth','height','weight','bodyfat','freq','daily','lift','cardio','tdee','road1','goal');
+  // v220: goal first, then first name + plan name; email/consent ("Spara din plan") come last, after the results preview.
+  const f=[];if(mode==='new')f.push('welcome');
+  f.push('goal');if(mode==='new')f.push('name');
+  f.push('road0','sex','birth','height','weight','bodyfat','freq','daily','lift','cardio','tdee','road1');
   if(A.goal&&A.goal!=='maintain')f.push('goalweight','rate');
   f.push('summary','road2','diet','protein','days','length','location','equipment','dist','building','reveal');
+  if(mode==='new')f.push('preview','account');
   return f;
 }
 const current=()=>flow()[index];
+function oldFlowV1(){const f=['welcome','account','road0','sex','birth','height','weight','bodyfat','freq','daily','lift','cardio','tdee','road1','goal'];if(A.goal&&A.goal!=='maintain')f.push('goalweight','rate');f.push('summary','road2','diet','protein','days','length','location','equipment','dist','building','reveal');return f}
+function suggestPlanName(n){n=String(n||'').trim();return n?(/[sxz]$/i.test(n)?n+' plan':n+'s plan'):'Min plan'}
+function planName(){const v=String(A.planName||'').trim();return A.planNameEdited&&v?v:suggestPlanName(A.name)}
+const preHint=t=>'<p class="hint pre">'+t+'</p>';
 
 /* ---------- markup helpers ---------- */
 function shake(n){if(!n||reduced())return;n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}
@@ -144,7 +153,8 @@ function roadmap(n){
 }
 const SCREENS={
   welcome:{cta:'Kom igång',noHead:true,html:()=>'<div class="welcome"><div class="mark"><img src="evolv_logo_mark.svg" alt="" onerror="this.remove()"><span>evolve</span></div>'+trendCard()+'<h1 class="title big">Träning och kost som anpassar sig efter dig.</h1><p class="sub">Evolve justerar dina makron varje vecka efter hur vikten rör sig.</p><ul class="facts"><li><b>Adaptiva makron</b><span>Målen följer din trend, inte en gissning.</span></li><li><b>AI-coach</b><span>Svarar utifrån dina egna loggar.</span></li><li><b>Måltidsskanning</b><span>Fota maten, granska och logga.</span></li></ul></div>',secondary:()=>root.EvolvPhase4G1?.chooseBackup?'<button type="button" class="link" data-act="import">Jag har en säkerhetskopia</button>':''},
-  account:{cta:'Fortsätt',html:()=>head('Skapa ditt konto')+'<button type="button" class="apple" disabled aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Fortsätt med Apple<span class="soon">Kommer snart</span></button><div class="or"><span>eller med e-post</span></div><label class="field"><span>Förnamn</span><input id="fName" enterkeyhint="next" autocomplete="given-name" autocapitalize="words" autocorrect="off" maxlength="40" value="'+esc(A.name)+'" placeholder="Ditt förnamn"></label><label class="field"><span>E-post</span><span class="inp"><input id="fEmail" type="email" inputmode="email" enterkeyhint="done" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120" value="'+esc(A.email)+'" placeholder="namn@exempel.se"><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><p class="err" id="fErr" role="alert" hidden></p><label class="consent"><input type="checkbox" id="fConsent"'+(A.consent?' checked':'')+'><span class="box" aria-hidden="true">'+check+'</span><span>Jag har läst <a href="privacy.html" target="_blank" rel="noopener">integritetspolicyn</a> och godkänner att Evolve sparar mina uppgifter för att räkna ut min plan.</span></label>',valid:()=>A.name.trim().length>0&&validEmail(A.email)&&A.consent},
+  name:{cta:'Fortsätt',html:()=>head('Vad heter du?','Då döper vi planen efter dig.')+'<label class="field"><span>Förnamn</span><input id="fName" enterkeyhint="next" autocomplete="given-name" autocapitalize="words" autocorrect="off" maxlength="40" value="'+esc(A.name)+'" placeholder="Ditt förnamn"></label><label class="field"><span>Planens namn</span><input id="fPlan" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" maxlength="40" value="'+esc(planName())+'" placeholder="Min plan"></label><p class="err" id="fErr" role="alert" hidden></p>'+preHint('Förslag utifrån ditt namn. Du kan ändra det.'),valid:()=>A.name.trim().length>0},
+  account:{cta:'Spara plan',secondary:()=>root.EvolvPremiumV180?.openPremium?'<button type="button" class="link" data-act="savepremium">Spara och se vad Premium ger</button>':'',html:()=>head('Spara din plan',esc(planName())+' sparas på den här enheten.')+'<button type="button" class="apple" disabled aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Fortsätt med Apple<span class="soon">Kommer snart</span></button><div class="or"><span>eller med e-post</span></div><label class="field"><span>Förnamn</span><input id="fName" enterkeyhint="next" autocomplete="given-name" autocapitalize="words" autocorrect="off" maxlength="40" value="'+esc(A.name)+'" placeholder="Ditt förnamn"></label><label class="field"><span>E-post</span><span class="inp"><input id="fEmail" type="email" inputmode="email" enterkeyhint="done" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120" value="'+esc(A.email)+'" placeholder="namn@exempel.se"><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><p class="err" id="fErr" role="alert" hidden></p><label class="consent"><input type="checkbox" id="fConsent"'+(A.consent?' checked':'')+'><span class="box" aria-hidden="true">'+check+'</span><span>Jag har läst <a href="privacy.html" target="_blank" rel="noopener">integritetspolicyn</a> och godkänner att Evolve sparar mina uppgifter för att räkna ut min plan.</span></label>',valid:()=>A.name.trim().length>0&&validEmail(A.email)&&A.consent},
   road0:{cta:()=>mode==='recalc'?'Börja':'Starta grunderna',noHead:true,html:()=>roadmap(0)},
   sex:{html:()=>head('Vilket är ditt biologiska kön?')+options('sex',OPT.sex,A.sex),valid:()=>!!A.sex},
   birth:{html:()=>head('När är du född?')+'<div class="wheels" id="dateWheels"></div><p class="age" id="ageOut"></p><div class="banner" id="ageGate" hidden>Evolve är för personer som är '+MIN_AGE+' år eller äldre.</div>',valid:()=>{const a=ageFrom(A.birth);return a>=MIN_AGE&&a<=100}},
@@ -162,16 +172,31 @@ const SCREENS={
   rate:{html:()=>{const[a,b]=rateRange(A.goal);return head(A.goal==='loss'?'Hur snabbt vill du gå ner?':'Hur snabbt vill du gå upp?','Procent av kroppsvikten per vecka.')+'<div class="rate"><div class="rate-big"><span id="rPct"></span><small>% per vecka</small></div><p class="rate-kg" id="rKg"></p><input type="range" id="rSlider" min="'+a+'" max="'+b+'" step="0.05" value="'+(A.ratePct??rateDefault(A.goal))+'" aria-label="Takt i procent per vecka"><div class="rate-scale"><span>Lugnt</span><span>Standard</span><span>Aggressivt</span></div><div class="stats"><div><span>Kcal per dag</span><b id="rKcal"></b></div><div><span>Beräknat klart</span><b id="rEta"></b></div></div><div class="banner warn" id="rWarn" hidden></div></div>'}},
   summary:{cta:'Fortsätt',html:()=>{const c=calc(),sign=c.delta>0?'+':c.delta<0?'−':'±';const goalTxt=c.goal==='maintain'?'Du vill behålla vikten, så ditt mål är lika med din förbrukning.':(c.goal==='loss'?'För att gå ner ':'För att gå upp ')+nf(c.kgWeek,2)+' kg i veckan behövs ungefär '+nf(c.kgWeek,2)+' × 7 700 kcal ÷ 7 dagar ≈ '+nf(Math.abs(c.delta))+' kcal '+(c.goal==='loss'?'underskott':'överskott')+' per dag.';return head('Din målplan')+'<div class="ledger"><div><span>Uppskattad förbrukning</span><b>'+nf(c.tdee)+'</b></div><div><span>'+(c.goal==='loss'?'Underskott':c.goal==='gain'?'Överskott':'Justering')+'</span><b>'+sign+' '+nf(Math.abs(c.target-c.tdee))+'</b></div><div class="total"><span>Dagligt kalorimål</span><b>'+nf(c.target)+' <small>kcal</small></b></div></div><p class="explain">'+goalTxt+'</p>'+(c.floored?'<div class="banner warn">Målet har höjts till '+nf(c.floor)+' kcal så att du inte äter under din uppskattade viloomsättning (BMR).</div>':'')+(c.goal!=='maintain'?'<p class="explain">Med den takten når du <b>'+fmtW(c.goalWeight,A.weightUnit)+'</b> runt <b>'+c.eta.toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})+'</b>.</p>':'')+'<p class="explain dim">Kroppen följer sällan en rak linje. Varje vecka jämför Evolve din viktkurva med vad du ätit och räknar om förbrukningen, så målet blir mer träffsäkert ju längre du loggar.</p>'}},
   road2:{cta:'Starta program',noHead:true,html:()=>roadmap(2)},
-  diet:{html:()=>head('Hur vill du helst äta?')+options('diet',OPT.diet,A.diet),valid:()=>!!A.diet},
+  diet:{html:()=>head('Hur vill du helst äta?')+options('diet',OPT.diet,A.diet)+(A.diet==='balanced'?preHint('Förvalt. Ändra om du äter på ett annat sätt.'):''),valid:()=>!!A.diet},
   protein:{html:()=>{const c=calc();return head('Hur mycket protein vill du äta?','Forskningen stödjer 1,6–2,2 g per kg.')+options('protein',OPT.protein.map(o=>[o[0],o[1]+(o[0]===(A.goal==='loss'?'2.4':'2')?' · Rekommenderas':''),o[2]+' · ca '+Math.round(c.refW*o[3]/5)*5+' g per dag']),A.protein)+(c.highBf?'<p class="hint">Eftersom din fettprocent är högre räknar vi på en justerad vikt ('+nf(c.refW)+' kg) så att proteinmålet blir rimligt.</p>':'')},valid:()=>!!A.protein},
-  days:{html:()=>{const rec=recommendedDays(),cur=A.days??rec;return head('Hur många dagar i veckan vill du träna?','Vi rekommenderar '+rec+' dagar utifrån din erfarenhet.')+'<div class="seg7" role="radiogroup">'+[1,2,3,4,5,6,7].map(n=>'<button type="button" role="radio" aria-checked="'+(n===cur)+'" class="'+(n===cur?'sel':'')+'" data-pick="days" data-val="'+n+'">'+n+(n===rec?'<em>Rek.</em>':'')+'</button>').join('')+'</div><div class="weekrow">'+DAYS.map((d,i)=>'<span class="'+(trainingDays().includes(i)?'on':'')+'">'+d+'</span>').join('')+'</div><p class="hint">'+(cur===rec?'<span class="badge">Rekommenderas</span> ':'')+'Fler pass är inte alltid bättre. Det som räknas är att du klarar av att hålla det över tid.</p>'}},
+  days:{html:()=>{const rec=recommendedDays(),cur=A.days??rec;return head('Hur många dagar i veckan vill du träna?','Vi rekommenderar '+rec+' dagar utifrån din erfarenhet.')+(A.days==null?preHint('Förvalt utifrån din träningsvana.'):'')+'<div class="seg7" role="radiogroup">'+[1,2,3,4,5,6,7].map(n=>'<button type="button" role="radio" aria-checked="'+(n===cur)+'" class="'+(n===cur?'sel':'')+'" data-pick="days" data-val="'+n+'">'+n+(n===rec?'<em>Rek.</em>':'')+'</button>').join('')+'</div><div class="weekrow">'+DAYS.map((d,i)=>'<span class="'+(trainingDays().includes(i)?'on':'')+'">'+d+'</span>').join('')+'</div><p class="hint">'+(cur===rec?'<span class="badge">Rekommenderas</span> ':'')+'Fler pass är inte alltid bättre. Det som räknas är att du klarar av att hålla det över tid.</p>'}},
   length:{html:()=>head('Hur långa pass brukar du köra?')+'<div class="opts">'+OPT.length.map(o=>'<button type="button" class="opt'+(A.length===o[0]?' sel':'')+'" role="radio" aria-checked="'+(A.length===o[0])+'" data-pick="length" data-val="'+o[0]+'"><span class="opt-txt"><span class="opt-t">'+o[1]+(o[0]==='60'?' <span class="badge">Rekommenderas</span>':'')+'</span></span><span class="radio" aria-hidden="true"></span></button>').join('')+'</div>',valid:()=>!!A.length},
   location:{html:()=>head('Var tränar du oftast?')+options('location',OPT.location,A.location),valid:()=>!!A.location},
   equipment:{html:()=>{const eq=A.equipment||EQUIP_BY_LOCATION[A.location]||[];return head('Vilken utrustning har du tillgång till?','Justera om något saknas.')+'<div class="eq">'+OPT.equipment.map(o=>'<button type="button" class="eq-c'+(eq.includes(o[0])?' sel':'')+'" aria-pressed="'+eq.includes(o[0])+'" data-eq="'+o[0]+'"><span class="box" aria-hidden="true">'+check+'</span>'+o[1]+'</button>').join('')+'</div>'},valid:()=>(A.equipment||EQUIP_BY_LOCATION[A.location]||[]).length>0},
-  dist:{html:()=>head('Hur vill du fördela kalorierna över veckan?')+options('dist',OPT.dist,A.dist)+'<div id="distPrev"></div>',valid:()=>!!A.dist},
-  building:{cta:null,noHead:true,html:()=>'<div class="build"><div class="spinner" aria-hidden="true"><svg class="spin" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#1f262e" stroke-width="3"/><circle class="arc" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="40 200"/></svg><span class="okc"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><h1 class="title">Bygger din plan</h1><ul class="steps" id="bSteps">'+['Beräknar din förbrukning','Sätter ditt kalorimål','Fördelar protein, kolhydrater och fett','Anpassar veckans träningsupplägg'].map(s=>'<li><span class="road-dot">'+check+'</span>'+s+'</li>').join('')+'</ul></div>'},
-  reveal:{cta:'Öppna Evolve',noHead:true,html:()=>{const c=calc(),varied=new Set(c.plan.map(d=>d.kcal)).size>1;return '<p class="eyebrow">Din plan är klar'+(A.name?', '+esc(A.name):'')+'</p><div class="hero"><b>'+nf(c.target)+'</b><span>kcal per dag'+(varied?' i snitt':'')+'</span></div><div class="macros">'+[['p','Protein',c.avg.protein],['c','Kolhydrater',c.avg.carbs],['f','Fett',c.avg.fat]].map(m=>'<div class="m-'+m[0]+'"><i></i><span>'+m[1]+'</span><b>'+m[2]+' g</b></div>').join('')+'</div>'+weekStrip(c)+'<p class="explain dim">Startpunkt: '+(c.method==='katch'?'Katch–McArdle':'Mifflin–St Jeor')+' × aktivitetsfaktor '+nf(c.pal,3)+'. Från och med vecka två räknar Evolve om förbrukningen utifrån din viktkurva och dina loggar.</p>'},secondary:()=>root.EvolvPremiumV180?.openPremium?'<button type="button" class="link" data-act="premium">Se vad Premium ger</button>':''}
+  dist:{html:()=>head('Hur vill du fördela kalorierna över veckan?')+options('dist',OPT.dist,A.dist)+(A.dist==='even'?preHint('Förvalt: samma mål alla dagar. Ändra om du vill.'):'')+'<div id="distPrev"></div>',valid:()=>!!A.dist},
+  building:{cta:null,noHead:true,html:()=>'<div class="build"><div class="spinner" aria-hidden="true"><svg class="spin" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#1f262e" stroke-width="3"/><circle class="arc" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="40 200"/></svg><span class="okc"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><h1 class="title">Bygger din plan</h1><ul class="steps" id="bSteps">'+buildSteps().map(s=>'<li><span class="road-dot">'+check+'</span><span class="st"><b>'+s[0]+'</b><small>'+esc(s[1])+'</small></span></li>').join('')+'</ul></div>'},
+  reveal:{cta:()=>mode==='new'?'Fortsätt':'Öppna Evolve',noHead:true,html:()=>{const c=calc(),varied=new Set(c.plan.map(d=>d.kcal)).size>1;return '<p class="eyebrow">'+esc(planName())+' är klar</p><div class="hero"><b>'+nf(c.target)+'</b><span>kcal per dag'+(varied?' i snitt':'')+'</span></div><div class="macros">'+[['p','Protein',c.avg.protein],['c','Kolhydrater',c.avg.carbs],['f','Fett',c.avg.fat]].map(m=>'<div class="m-'+m[0]+'"><i></i><span>'+m[1]+'</span><b>'+m[2]+' g</b></div>').join('')+'</div>'+weekStrip(c)+'<p class="explain dim">Startpunkt: '+(c.method==='katch'?'Katch–McArdle':'Mifflin–St Jeor')+' × aktivitetsfaktor '+nf(c.pal,3)+'. Från och med vecka två räknar Evolve om förbrukningen utifrån din viktkurva och dina loggar.</p>'},secondary:()=>mode!=='new'&&root.EvolvPremiumV180?.openPremium?'<button type="button" class="link" data-act="premium">Se vad Premium ger</button>':''},
+  preview:{cta:'Spara din plan',html:()=>previewHtml()}
 };
+function buildSteps(){const c=calc(),g=(OPT.goal.find(o=>o[0]===c.goal)||['','Ditt mål'])[1];
+  return [['Mål',g+(c.goal!=='maintain'?' · '+nf(c.pct,2)+' % per vecka':'')],['Förbrukning',nf(c.tdee)+' kcal per dag'],['Makron',c.avg.protein+' g protein · '+c.avg.carbs+' g kolhydrater · '+c.avg.fat+' g fett'],['Vecka',trainingDays().length+' träningsdagar · snitt '+nf(c.target)+' kcal']]}
+function projection(c){const W=12,w0=A.weightKg,gw=c.goalWeight,step=c.kgWeek;const pts=[];let hit=null;
+  for(let k=0;k<=W;k++){let w=w0;if(c.goal==='loss')w=Math.max(gw,w0-k*step);else if(c.goal==='gain')w=Math.min(gw,w0+k*step);if(hit==null&&c.goal!=='maintain'&&Math.abs(w-gw)<1e-6&&k>0)hit=k;pts.push(w)}
+  return{pts,hit,end:pts[W]}}
+function previewHtml(){const c=calc(),pr=projection(c),u=A.weightUnit,d=pr.end-A.weightKg;
+  const title=c.goal==='maintain'?'Stabil vikt de kommande 12 veckorna':(pr.hit?'Målet '+fmtW(c.goalWeight,u)+' vecka '+pr.hit:(d<0?'−':'+')+fmtW(Math.abs(d),u)+' på 12 veckor');
+  const vals=pr.pts.concat(c.goal==='maintain'?[A.weightKg-1,A.weightKg+1]:[]);let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<1.5){const m=(hi+lo)/2;lo=m-.75;hi=m+.75}
+  const X0=8,X1=312,Y0=14,Y1=118,x=k=>X0+(X1-X0)*k/12,y=v=>Y0+(hi-v)/(hi-lo)*(Y1-Y0);
+  const line=pr.pts.map((v,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const area=line+' L'+X1+' 132 L'+X0+' 132 Z';
+  const ticks=[0,4,8,12].map(k=>'<span style="left:'+(x(k)/320*100).toFixed(2)+'%">'+(k?'v'+k:'Idag')+'</span>').join('');
+  const goalLine=c.goal!=='maintain'&&c.goalWeight>=lo&&c.goalWeight<=hi?'<path class="pv-goal" d="M'+X0+' '+y(c.goalWeight).toFixed(1)+' H'+X1+'"/>':'';
+  return head(title,'Så här ser '+esc(planName())+' ut om du håller takten.')+'<div class="pv"><div class="pv-h"><span>Nu<b>'+fmtW(A.weightKg,u)+'</b></span><span class="r">Vecka 12<b>'+fmtW(pr.end,u)+'</b></span></div><svg viewBox="0 0 320 132" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pvFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9dff" stop-opacity=".34"/><stop offset=".25" stop-color="#3a9dff" stop-opacity=".22"/><stop offset=".5" stop-color="#3a9dff" stop-opacity=".11"/><stop offset=".75" stop-color="#3a9dff" stop-opacity=".04"/><stop offset="1" stop-color="#3a9dff" stop-opacity="0"/></linearGradient></defs><path class="pv-area" d="'+area+'" fill="url(#pvFill)"/>'+goalLine+'<path class="pv-line" pathLength="1" d="'+line+'"/><circle class="pv-end" cx="'+x(12).toFixed(1)+'" cy="'+y(pr.end).toFixed(1)+'" r="4.5"/></svg><div class="pv-x">'+ticks+'</div></div><p class="explain dim">Uppskattning från din valda takt'+(c.goal==='maintain'?'':', '+nf(c.pct,2)+' % av kroppsvikten per vecka')+'. Vikten svänger från dag till dag, därför räknar Evolve om planen varje vecka.</p>'}
 const FOLLOW=[['how','Hur räknade du ut det?'],['pal','Vad är aktivitetsfaktorn?'],['adapt','Hur exakt är det?']];
 function answer(key){const c=calc();if(key==='how')return c.method==='katch'?'Jag använde Katch–McArdle eftersom du uppskattade din fettprocent till ca '+nf(c.bf)+' %. Det ger en fettfri massa på '+nf(c.lbm,1)+' kg, och viloomsättningen (BMR) blir 370 + 21,6 × '+nf(c.lbm,1)+' ≈ '+nf(c.bmr)+' kcal. Sedan multiplicerar jag med din aktivitetsfaktor '+nf(c.pal,3)+' → '+nf(c.tdee)+' kcal.':'Jag använde Mifflin–St Jeor: 10 × '+nf(c.w,1)+' kg + 6,25 × '+c.h+' cm − 5 × '+c.age+' år '+(A.sex==='female'?'− 161':'+ 5')+' ≈ '+nf(c.bmr)+' kcal i vila. Sedan multiplicerar jag med din aktivitetsfaktor '+nf(c.pal,3)+' → '+nf(c.tdee)+' kcal.';
   if(key==='pal')return 'Aktivitetsfaktorn beskriver hur mycket du rör dig jämfört med vila. Din vardag ('+(opt(OPT.daily,A.daily)||OPT.daily[0])[1].toLowerCase()+') ger '+nf(c.base,3)+', och din träning ('+(opt(OPT.freq,A.freq)||OPT.freq[0])[1].toLowerCase()+') lägger till '+nf(c.bonus,3)+'. Totalt '+nf(c.pal,3)+'.';
@@ -306,6 +331,10 @@ function mount(id,el){
     const up=()=>{A.name=name.value.trim();A.email=email.value.trim();A.consent=cons.checked;name.classList.remove('invalid');if(err.dataset.k!=='email'||validEmail(email.value))err.hidden=true;flag();refreshCta()};
     name.oninput=up;email.oninput=up;cons.onchange=up;flag();
     email.onblur=()=>{if(A.email&&!validEmail(A.email))fieldError('email','Kontrollera e-postadressen.')}}
+  if(id==='name'){const name=$('#fName'),plan=$('#fPlan'),err=$('#fErr');
+    name.oninput=()=>{A.name=name.value.trim();name.classList.remove('invalid');err.hidden=true;if(!A.planNameEdited)plan.value=suggestPlanName(A.name);refreshCta()};
+    plan.oninput=()=>{A.planName=plan.value;A.planNameEdited=plan.value.trim().length>0};
+    plan.onblur=()=>{if(!plan.value.trim()){A.planNameEdited=false;plan.value=suggestPlanName(A.name)}}}
   if(id==='birth'){const box=$('#dateWheels'),years=[];const Y=now.getFullYear();for(let y=Y-100;y<=Y;y++)years.push(String(y));
     const out=$('#ageOut'),gate=$('#ageGate');
     const days=()=>new Date(A.birth.y,A.birth.m+1,0).getDate();
@@ -335,7 +364,8 @@ function mount(id,el){
 function scrollEnd(){const body=shadow.querySelector('.screen.active .body');if(body)body.scrollTo({top:body.scrollHeight,behavior:reduced()?'auto':'smooth'})}
 
 /* ---------- render / navigation ---------- */
-function progress(){const f=flow(),id=current(),sec=SECTION_OF[id];const segs=[0,1,2].map(s=>{const ids=f.filter(x=>SECTION_OF[x]===s),done=A.done[['basics','goal','program'][s]];let p=done?1:0;if(sec===s)p=(ids.indexOf(id)+1)/ids.length;else if(sec!=null&&s<sec)p=1;return p});return segs}
+// v220: one overall bar over the three segments, starting at ~20 % so the first step already feels underway
+function progress(){const f=flow(),i=Math.max(0,f.indexOf(current())),last=Math.max(1,f.indexOf('dist')),frac=Math.min(1,0.2+0.8*Math.min(1,i/last));return[0,1,2].map(s=>clamp(frac*3-s,0,1))}
 function render(dir){
   const id=current(),S=SCREENS[id],f=flow();
   const top=shadow.querySelector('.top'),bar=shadow.querySelector('.bar');
@@ -368,24 +398,27 @@ function go(step){if(busy)return;const f=flow(),next=clamp(index+step,0,f.length
   index=next;busy=true;render(step);setTimeout(()=>{busy=false},reduced()?0:260)}
 function invalid(){const id=current(),el=stage.querySelector('.screen.active');
   if(id==='account'){if(!A.name.trim())return fieldError('name','Skriv ditt förnamn.');if(!validEmail(A.email))return fieldError('email','Kontrollera e-postadressen.');return fieldError('consent','Godkänn integritetspolicyn för att fortsätta.')}
+  if(id==='name')return fieldError('name','Skriv ditt förnamn.');
   if(id==='birth')return shake(el.querySelector('#ageGate'));
   if(id==='goalweight')return shake(el.querySelector('#gwHint'));
   shake(el.querySelector('.opts,.bf,.eq,.seg7,.wheels,.picker'))}
 function save(btn){btn.textContent='Sparar…';btn.setAttribute('aria-disabled','true');btn.classList.add('busy');setTimeout(finish,reduced()?0:380)}
 function onClick(e){
   const t=e.target.closest('button');if(!t||t.disabled)return;
-  if(t.classList.contains('cta')){if(t.getAttribute('aria-disabled')==='true')return invalid();if(current()==='reveal')return save(t);return go(1)}
+  if(t.classList.contains('cta')){if(t.getAttribute('aria-disabled')==='true')return invalid();if(index===flow().length-1)return save(t);return go(1)}
   if(t.classList.contains('back'))return go(-1);
   if(t.classList.contains('close'))return cancel();
   if(t.dataset.act==='import')return root.EvolvPhase4G1?.chooseBackup?.();
+  if(t.dataset.act==='savepremium'){const S=SCREENS[current()];if(S.valid&&!S.valid())return invalid();finish();setTimeout(()=>root.EvolvPremiumV180?.openPremium?.(),350);return}
   if(t.dataset.act==='premium'){finish();setTimeout(()=>root.EvolvPremiumV180?.openPremium?.(),350);return}
   if(t.dataset.unit){const key=t.dataset.unit;if(A[key]===t.dataset.val)return;A[key]=t.dataset.val;const id=current();const el=stage.querySelector('.screen.active');el.querySelector('.body').innerHTML=SCREENS[id].html();mount(id,el);saveDraft();return}
-  if(t.dataset.eq){const list=[...(A.equipment||EQUIP_BY_LOCATION[A.location]||[])],k=t.dataset.eq,i=list.indexOf(k);if(i>=0)list.splice(i,1);else list.push(k);A.equipment=list;t.classList.toggle('sel',i<0);t.setAttribute('aria-pressed',String(i<0));tick();refreshCta();saveDraft();return}
+  if(t.dataset.eq){const list=[...(A.equipment||EQUIP_BY_LOCATION[A.location]||[])],k=t.dataset.eq,i=list.indexOf(k);if(i>=0)list.splice(i,1);else list.push(k);A.equipment=list;t.classList.toggle('sel',i<0);t.setAttribute('aria-pressed',String(i<0));tick();if(!reduced()){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}refreshCta();saveDraft();return}
   if(t.dataset.pick){const key=t.dataset.pick,val=t.dataset.val;
     if(key==='sex'&&A.sex!==val)A.bodyFat='';
     if(key==='goal'&&A.goal!==val){A.goalWeightKg=null;A.ratePct=null}
     if(key==='location'&&A.location!==val)A.equipment=null;
     A[key]=key==='days'?Number(val):val;tick();
+    if(!reduced()){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}
     const group=t.closest('.opts,.bf,.seg7')?.parentElement||t.parentElement;
     shadow.querySelectorAll('.screen.active [data-pick="'+key+'"]').forEach(n=>{const on=n===t;n.classList.toggle('sel',on);n.setAttribute(n.getAttribute('role')==='radio'?'aria-checked':'aria-pressed',String(on))});
     if(key==='days'||key==='protein'){const id=current(),el=stage.querySelector('.screen.active');el.querySelector('.body').innerHTML=SCREENS[id].html()}
@@ -407,8 +440,8 @@ function buildPatch(){
     macroPlan:{version:200,createdAt:new Date().toISOString(),method:c.method,bmr:c.bmr,pal:c.pal,tdee:c.tdee,deltaKcal:c.delta,floorKcal:c.floor,days:c.plan},
     trainingProfile:tp,units:A.weightUnit==='lb'?'imperial':'metric',
     onboardingV2:{version:200,completedAt:new Date().toISOString(),answers:JSON.parse(JSON.stringify(A))},
-    setupDone:true,recalculatingPlan:false};
-  if(mode==='new'){patch.email=A.email;patch.privacyConsentAt=new Date().toISOString();if(!cur.experienceMode)patch.experienceMode='performance';if(!cur.appLanguage)patch.appLanguage='sv';if(!cur.startWeight)patch.startWeight=A.weightKg;if(!cur.onboardingDate)patch.onboardingDate=today}
+    planName:planName(),setupDone:true,recalculatingPlan:false};
+  if(mode==='new'){patch.email=A.email;patch.privacyConsentAt=new Date().toISOString();if(!cur.experienceMode)patch.experienceMode='performance';if(!cur.appLanguage)patch.appLanguage='sv';if(!cur.startWeight)patch.startWeight=A.weightKg;if(!cur.onboardingDate)patch.onboardingDate=today;if(!cur.firstTask)patch.firstTask={id:'first-meal',createdAt:today,done:false,dismissed:false}}
   return{patch,today,cur};
 }
 function finish(){
@@ -424,7 +457,7 @@ function finish(){
   try{doc.getElementById('v2Dash')?.remove();root.renderV2Dashboard?.()}catch(e){}
   try{root.showStep?.('loginStep')}catch(e){}
   try{root.go?.('dashboard')}catch(e){}
-  try{root.toast?.(mode==='recalc'?'Din plan är uppdaterad.':'Din plan är klar. Välkommen, '+(patch.name||'')+'!')}catch(e){}
+  try{root.toast?.(mode==='recalc'?'Din plan är uppdaterad.':patch.planName+' är sparad.')}catch(e){}
 }
 function cancel(){clearDraft();close();try{root.cancelRecalculatePlanV107?.()}catch(e){try{root.go?.('profile')}catch(x){}}}
 function close(){if(!host)return;const h=host;host=null;doc.documentElement.classList.remove('ev-onb-open');if(reduced())h.remove();else{h.style.transition='opacity .25s ease';h.style.opacity='0';setTimeout(()=>h.remove(),260)}}
@@ -434,7 +467,7 @@ function prefillFromProfile(){const s=root.Evolv?.store?.get?.()||root.state||{}
   A=defaults();A.name=s.name||'';A.email=s.email||'';A.consent=true;if(s.sex==='male'||s.sex==='female')A.sex=s.sex;if(Number(s.height))A.heightCm=clamp(Math.round(s.height),120,230);const lw=Array.isArray(s.weightHistory)&&s.weightHistory.length?Number(s.weightHistory.at(-1)[1]):Number(s.weight);if(lw)A.weightKg=clamp(lw,30,250);if(Number(s.age))A.birth={y:now.getFullYear()-Number(s.age),m:0,d:1};if(['loss','gain','maintain'].includes(s.goal))A.goal=s.goal;if(s.units==='imperial')A.weightUnit='lb'}
 function open(opts={}){
   if(host)return;mode=opts.mode||'new';
-  if(mode==='new'){const i=loadDraft();index=clamp(i,0,flow().length-1);if(['building','reveal'].includes(current()))index=flow().indexOf('dist')}else{prefillFromProfile();index=0}
+  if(mode==='new'){const id=loadDraft();index=Math.max(0,flow().indexOf(id));if(['building','reveal'].includes(current()))index=flow().indexOf('dist')}else{prefillFromProfile();index=0}
   host=doc.createElement('div');host.id='evOnboardingV200';host.setAttribute('translate','no');host.className='notranslate';
   host.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#05070a;color:#f1f4f8';
   shadow=host.attachShadow({mode:'open'});

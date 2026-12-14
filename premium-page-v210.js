@@ -51,7 +51,7 @@ function goalInfo(){
     const weeks=Math.abs(gw-w)/(w*pct/100);
     if(weeks<=150){date=new Date();date.setDate(date.getDate()+Math.round(weeks*7))}
   }
-  return{goal,w,gw,pct,date,name:String(s.name||'').trim()};
+  return{goal,w,gw,pct,date,name:String(s.name||'').trim(),plan:String(s.planName||'').trim()};
 }
 function monthLabel(d){const y=d.getFullYear(),now=new Date().getFullYear();return MONTHS[d.getMonth()]+(y!==now?' '+y:'')}
 function headline(g){
@@ -70,12 +70,13 @@ function chart(g){
   return '<svg viewBox="0 0 310 132" preserveAspectRatio="none" aria-hidden="true"><g class="pts">'+dots+'</g><path class="ln" pathLength="1" d="'+ln+'"/>'+(flat?'':'<g class="end"><circle class="endr" cx="'+X1+'" cy="'+y1+'" r="7"/><circle class="endc" cx="'+X1+'" cy="'+y1+'" r="4.5"/></g>')+'</svg>';
 }
 function heroHtml(g){
-  const head=headline(g);
-  const sub='AI-coachen räknar om din plan varje vecka efter hur din vikt faktiskt rör sig.';
+  // v220: personal headline when the first name is known ("Patrik, din plan är klar"); the goal headline moves to the lead.
+  const head=g.name?g.name+', din plan är klar':headline(g);
+  const sub=(g.name?headline(g)+'. ':'')+'AI-coachen räknar om din plan varje vecka efter hur din vikt faktiskt rör sig.';
   let box;
   if(g.date)box='<div class="goal" aria-label="Beräknad väg mot målvikten"><div class="goal-h"><span>Beräknad väg</span><b>'+(g.goal==='loss'?'−':'+')+nf(Math.abs(g.gw-g.w),Math.abs(g.gw-g.w)%1?1:0)+' kg</b></div>'+chart(g)+'<div class="goal-l"><span>Nu<br><b>'+nf(g.w,1)+' kg</b></span><span>'+esc(monthLabel(g.date))+'<br><b>'+nf(g.gw,g.gw%1?1:0)+' kg</b></span></div></div><p class="fine est">Beräknat från din valda takt, '+nf(g.pct,2)+' % av kroppsvikten per vecka. Resultaten varierar.</p>';
   else box='<div class="goal"><div class="goal-h"><span>Din förbrukning</span><b>Uppdateras varje vecka</b></div>'+chart(g)+'</div>';
-  return '<p class="eyebrow">'+(g.name?esc(g.name)+', din':'Din')+' plan med Premium</p><h1 class="h1" id="ppTitle">'+esc(head)+'</h1><p class="lead">'+sub+'</p>'+box;
+  return '<p class="eyebrow">'+(g.plan?esc(g.plan)+' · med Premium':(g.name?esc(g.name)+', din':'Din')+' plan med Premium')+'</p><h1 class="h1" id="ppTitle">'+esc(head)+'</h1><p class="lead">'+sub+'</p>'+box;
 }
 
 /* ---------- sections ---------- */

@@ -125,7 +125,7 @@
     ['Coach', 'Coach', 'Coach', 'Coach'],
     ['Progress', 'Utveckling', 'Progreso', 'Fortschritt'],
     ['Profile', 'Profil', 'Perfil', 'Profil'],
-    ['Ready to progress?', 'Redo att utvecklas?', '¿Listo para progresar?', 'Bereit für Fortschritt?'],
+    ['Ready to progress?', 'Översikt', '¿Listo para progresar?', 'Bereit für Fortschritt?'],
     ['AI Coach', 'AI-coach', 'Coach de IA', 'KI-Coach'],
     ['Your data-aware performance coach', 'Din coach som använder dina loggade data', 'Tu coach basado en tus datos', 'Dein Coach auf Basis deiner Daten']
   ];
