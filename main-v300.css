@@ -14,7 +14,7 @@ html.ev3{
   --e3-font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
   --e3-ease:cubic-bezier(.32,.72,0,1);
   --e3-safe-b:env(safe-area-inset-bottom,0px);--e3-safe-t:env(safe-area-inset-top,0px);
-  --e3-tab-h:64px;
+  --e3-tab-h:56px;
   color-scheme:dark;
 }
 html.ev3,html.ev3 body,html.ev3 body:not(#e3x) .phone{background:var(--e3-bg)!important;color:var(--e3-tx)!important}
@@ -288,7 +288,7 @@ html.ev3 body:not(#e3x) #coach #messages{display:flex!important;flex-direction:c
 html.ev3 body:not(#e3x) #coach .message{max-width:86%!important;padding:10px 14px!important;border-radius:18px!important;font-size:var(--e3-t-md)!important;line-height:1.45!important;white-space:pre-wrap;border:0!important;box-shadow:none!important;margin:0!important;overflow-wrap:anywhere}
 html.ev3 body:not(#e3x) #coach .message.user{align-self:flex-end!important;background:var(--e3-acc)!important;color:var(--e3-on-acc)!important;border-bottom-right-radius:6px!important}
 html.ev3 body:not(#e3x) #coach .message.ai{align-self:flex-start!important;background:var(--e3-s1)!important;color:var(--e3-tx)!important;border-bottom-left-radius:6px!important}
-html.ev3 body:not(#e3x) #coach .chat-input{position:sticky!important;bottom:calc(var(--e3-tab-h) + var(--e3-safe-b) + 8px)!important;display:flex!important;gap:var(--e3-2)!important;align-items:center;background:var(--e3-bg)!important;padding:var(--e3-2) 0!important;border:0!important;box-shadow:0 -16px 16px -8px var(--e3-bg)!important;z-index:3}
+html.ev3 body:not(#e3x) #coach .chat-input{position:sticky!important;bottom:calc(var(--e3-tab-h) + var(--e3-safe-b) + 20px)!important;display:flex!important;gap:var(--e3-2)!important;align-items:center;background:var(--e3-bg)!important;padding:var(--e3-2) 0!important;border:0!important;box-shadow:0 -16px 16px -8px var(--e3-bg)!important;z-index:3}
 html.ev3 body:not(#e3x) #coach .chat-input input{flex:1;min-width:0;border-radius:999px!important;background:var(--e3-s1)!important;padding:0 18px!important}
 html.ev3 body:not(#e3x) #coach .chat-input button{min-width:48px;height:48px;border-radius:50%!important;background:var(--e3-acc)!important;color:var(--e3-on-acc)!important;border:0!important;padding:0!important;font-weight:700!important;box-shadow:0 10px 22px -14px rgba(58,157,255,.7)!important}
 
@@ -316,17 +316,7 @@ html.ev3 body:not(#e3x) #profile .v31-modes button.selected{background:var(--e3-
 html.ev3 body:not(#e3x) #profile .v31-modes b{display:block;font-size:var(--e3-t-md)!important}
 html.ev3 body:not(#e3x) #profile .v31-modes small{display:block;font-size:var(--e3-t-sm)!important;color:var(--e3-mu)!important}
 
-/* ---------- tab bar ---------- */
-html.ev3 body:not(#e3x) .tabs:not(.hidden){display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;align-items:start!important;height:calc(var(--e3-tab-h) + var(--e3-safe-b))!important;padding:8px 8px var(--e3-safe-b)!important;background:rgba(8,11,15,.86)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4)!important;backdrop-filter:blur(20px) saturate(1.4)!important;border-top:1px solid var(--e3-line)!important;box-shadow:none!important;z-index:30!important}
-html.ev3 body:not(#e3x) .tabs .tab[data-tab="recovery"]{display:none!important}
-html.ev3 body:not(#e3x) .tabs .tab{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;background:none!important;border:0!important;color:var(--e3-dim)!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;padding:4px 0!important;min-height:48px;box-shadow:none!important}
-html.ev3 body:not(#e3x) .tabs .tab .v82-nav-icon{width:24px!important;height:24px!important;display:grid!important;place-items:center;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
-html.ev3 body:not(#e3x) .tabs .tab .v82-nav-icon svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round}
-html.ev3 body:not(#e3x) .tabs .tab.active{color:var(--e3-tx)!important}
-html.ev3 body:not(#e3x) .tabs .tab.active .v82-nav-icon{color:var(--e3-acc)!important}
-html.ev3 body:not(#e3x) .tabs .tab.active::before{top:-9px!important;width:20px!important;height:3px!important;background:var(--e3-acc)!important}
-html.ev3 body:not(#e3x):has(#recovery.screen.active) .tabs .tab[data-tab="training"]{color:var(--e3-tx)!important}
-html.ev3 body:not(#e3x):has(#recovery.screen.active) .tabs .tab[data-tab="training"] .v82-nav-icon{color:var(--e3-acc)!important}
+/* tab bar: see nav-v310.css */
 
 /* ---------- sheets and modals ---------- */
 html.ev3 body:not(#e3x) .modal-wrap.open{background:rgba(3,5,8,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overscroll-behavior:contain}

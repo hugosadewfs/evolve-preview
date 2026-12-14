@@ -1,0 +1,58 @@
+/* Evolve navigation v310: tab bar, quick-add overlay and header actions. Dark mode only (html.ev3, set by main-v300.js).
+ * Follows DESIGN-RULES.md §8: tokens from main-v300.css, no boxes behind icons, active state instant, press scale only. */
+html.ev3 body:not(#e3x) .tabs{display:none!important}
+html.ev3 .e3-tabs{--cut:#0a0d11;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);box-sizing:border-box;height:calc(var(--e3-tab-h) + var(--e3-safe-b));padding:0 6px var(--e3-safe-b);display:grid;grid-template-columns:repeat(5,1fr);align-items:stretch;background:rgba(8,11,15,.8);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-top:1px solid rgba(255,255,255,.07);z-index:30;font-family:var(--e3-font)}
+html.ev3 .e3-tabs.is-off{display:none}
+html:not(.ev3) .e3-tabs,html:not(.ev3) .e3-quick{display:none!important}
+.e3-tab{appearance:none;-webkit-appearance:none;background:none;border:0;margin:0;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;color:var(--e3-mu);font:600 10px/1.1 var(--e3-font);letter-spacing:.01em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;min-width:44px}
+.e3-tab.on{color:var(--e3-acc)}
+.e3-ti{display:grid;place-items:center;width:28px;height:28px;transition:transform .09s ease-out}
+.e3-tab:active .e3-ti{transform:scale(.88)}
+.e3-tab:focus-visible,.e3-plus:focus-visible,.e3-q-item:focus-visible,.e3-avatar:focus-visible,.e3-iconbtn:focus-visible{outline:2px solid var(--e3-acc);outline-offset:2px;border-radius:12px}
+.e3-ic{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.e3-ic .b{fill:none}
+.e3-ic.o .d{fill:currentColor;stroke-width:.9}
+.e3-ic.f{display:none}
+.e3-tab.on .e3-ic.o{display:none}
+.e3-tab.on .e3-ic.f{display:block}
+.e3-ic.f .b{fill:currentColor}
+.e3-ic.f .d{fill:var(--cut);stroke:var(--cut);stroke-width:.9}
+.e3-tl{white-space:nowrap}
+/* centre + */
+.e3-plus-slot{display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
+.e3-plus{pointer-events:auto;appearance:none;-webkit-appearance:none;margin:-16px 0 0;width:54px;height:54px;padding:0;border-radius:50%;background:var(--e3-acc);color:#fff;border:1.5px solid rgba(255,255,255,.28);display:grid;place-items:center;box-shadow:0 6px 20px rgba(58,157,255,.32),0 1px 0 rgba(255,255,255,.18) inset;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .09s ease-out}
+.e3-plus:active{transform:scale(.93)}
+.e3-plus .e3-ic{width:26px;height:26px;stroke-width:2.25}
+/* quick-add overlay */
+.e3-quick{position:fixed;inset:0;z-index:60;background:rgba(4,6,9,.6);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .18s ease-out;font-family:var(--e3-font);-webkit-tap-highlight-color:transparent}
+.e3-quick.open{opacity:1}
+.e3-q-list{position:absolute;left:0;right:0;bottom:calc(var(--e3-tab-h) + var(--e3-safe-b) + 44px);display:flex;flex-direction:column-reverse;align-items:center;gap:10px;padding:0 20px}
+.e3-q-item{appearance:none;-webkit-appearance:none;display:flex;align-items:center;gap:12px;width:min(260px,100%);height:54px;padding:0 20px 0 9px;border-radius:27px;background:rgba(26,32,40,.94);border:1px solid rgba(255,255,255,.08);color:var(--e3-tx);font:600 16px/1.1 var(--e3-font);text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transform:translateY(16px) scale(.9);transition:opacity .12s ease-out,transform .12s ease-out;touch-action:manipulation}
+.e3-quick.open .e3-q-item{opacity:1;transform:none;transition:opacity .2s ease-out calc(var(--i)*45ms),transform .34s cubic-bezier(.2,.9,.3,1.25) calc(var(--i)*45ms)}
+.e3-q-item:active{transform:scale(.97)!important;transition:transform .08s ease-out!important}
+.e3-q-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--e3-acc-soft);color:var(--e3-acc);flex:none}
+.e3-q-ic .e3-ic{width:22px;height:22px}
+.e3-q-tx{display:flex;flex-direction:column;gap:3px}
+.e3-q-tx small{font:500 12px/1 var(--e3-font);color:var(--e3-mu)}
+.e3-q-close{position:fixed;left:50%;bottom:calc(var(--e3-safe-b) + 18px);margin:0 0 0 -27px}
+.e3-q-close .e3-ic{transition:transform .26s var(--e3-ease)}
+.e3-quick.open .e3-q-close .e3-ic{transform:rotate(45deg)}
+html.e3-quick-open,html.e3-quick-open body{overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){.e3-quick,.e3-q-item,.e3-q-close .e3-ic,.e3-ti,.e3-plus{transition:none!important}.e3-q-item{transform:none}.e3-quick.open .e3-q-close .e3-ic{transform:rotate(45deg)}}
+/* header actions */
+html.ev3 body:not(#e3x) .v30-profile,html.ev3 body:not(#e3x) .v103-global-profile{display:none!important}
+html.ev3 body:not(#e3x) .screen>.nav-title>div:first-child{flex:1;min-width:0}
+.e3-acts{display:flex;align-items:center;gap:8px;flex:none;align-self:flex-start;margin-left:auto}
+.e3-avatar,.e3-iconbtn{appearance:none;-webkit-appearance:none;width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .09s ease-out}
+.e3-avatar{background:var(--e3-acc-soft);border:1px solid rgba(58,157,255,.34);color:var(--e3-acc);font:600 16px/1 var(--e3-font)}
+.e3-iconbtn{background:var(--e3-s2);border:1px solid var(--e3-line2);color:var(--e3-mu)}
+.e3-avatar:active,.e3-iconbtn:active{transform:scale(.92)}
+.e3-avatar .e3-ic,.e3-iconbtn .e3-ic{width:22px;height:22px}
+.e3-avatar span{display:block;line-height:1}
+/* weight card footer */
+.e3-more{display:flex;align-items:center;justify-content:space-between;margin-top:var(--e3-3);padding-top:var(--e3-3);border-top:1px solid var(--e3-line);color:var(--e3-acc);font:600 var(--e3-t-sm)/1 var(--e3-font)}
+.e3-more svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* v310 fixes */
+html.ev3 body:not(#e3x) .screen>.nav-title>.e3-acts{flex:none!important;flex-grow:0!important;margin-left:auto}
+html.ev3 body:not(#e3x) .screen>.nav-title>div:not(.e3-acts){flex:1;min-width:0}
+html.ev3 body:not(#e3x) #v82IconPicker{display:none!important}

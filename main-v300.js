@@ -72,6 +72,7 @@ function weekHTML(s){
   const cols=days.map(d=>'<div class="e3-day'+(d.today?' today':'')+(d.future?' future':'')+(d.train?' train':'')+'" title="'+esc(d.label+': '+num(d.eaten)+' av '+num(d.target)+' kcal')+'"><div class="e3-col"><i style="--v:'+(d.eaten/max).toFixed(3)+'"></i>'+(d.target?'<u style="--t:'+(d.target/max*100).toFixed(1)+'%"></u>':'')+'</div><b>'+d.label+'</b><em></em></div>').join('');
   return '<div class="e3-head"><h2>Veckan</h2><span>'+(avg?'Snitt '+num(avg)+' kcal':'Inget loggat än')+'</span></div><div class="e3-week" role="img" aria-label="Kalorier per dag den här veckan">'+cols+'</div><div class="e3-legend"><span><i></i>Mål</span><span><i class="dot"></i>Träningsdag</span></div>';
 }
+const MORE='<div class="e3-more"><span>Se all utveckling</span>'+icon.chev+'</div>';
 function weightHTML(s){
   const list=trend(weights(s));
   if(list.length<2){
@@ -88,7 +89,7 @@ function weightHTML(s){
   const sign=delta>0.04?'+':delta<-0.04?'−':'±';
   return '<div class="e3-head"><h2>Vikttrend</h2><span>Senaste '+pts.length+' vägningarna</span></div>'
    +'<div class="e3-stats"><div class="e3-stat"><small>Trend</small><b>'+num(last.t,1)+'<small>kg</small></b></div><div class="e3-stat"><small>7 dagar</small><b>'+sign+num(Math.abs(delta),1)+'<small>kg</small></b></div><div class="e3-stat"><small>Mål</small><b>'+(goal?num(goal,1)+'<small>kg</small>':'–')+'</b></div></div>'
-   +'<svg class="e3-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+dots+'<path class="trend" d="'+line+'"/></svg>';
+   +'<svg class="e3-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+dots+'<path class="trend" d="'+line+'"/></svg>'+MORE;
 }
 function nextHTML(s){
   const logs=Array.isArray(s.workoutLogs)?s.workoutLogs:[];
