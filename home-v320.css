@@ -1,0 +1,87 @@
+/* Evolve Home v320: arc gauge, macro tiles, meal cards. Dark mode only (html.ev3). Tokens from main-v300.css.
+ * Order on Hem: header, first-day task (slim), gauge, macros, Dagens måltider, Veckan, Vikttrend, Nästa pass, water/streak. */
+html.ev3 body:not(#e3x) #dashboard>:is(.v30-hero,.v38-section,.v38-meals){display:none!important}
+html.ev3 body:not(#e3x) #dashboard>*{order:20}
+html.ev3 body:not(#e3x) #dashboard>.nav-title{order:0}
+html.ev3 body:not(#e3x) #dashboard>#e3Task{order:1}
+html.ev3 body:not(#e3x) #dashboard>#e3Gauge{order:2}
+html.ev3 body:not(#e3x) #dashboard>#e3Macros{order:3}
+html.ev3 body:not(#e3x) #dashboard>#e3Meals{order:4}
+html.ev3 body:not(#e3x) #dashboard>#e3Week{order:5}
+html.ev3 body:not(#e3x) #dashboard>#e3Weight{order:6}
+html.ev3 body:not(#e3x) #dashboard>#e3Next{order:7}
+html.ev3 body:not(#e3x) #dashboard>.v38-secondary{order:8}
+.h2-ic{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* gauge */
+html.ev3 body:not(#e3x) #dashboard>#e3Gauge{background:var(--e3-s1)!important;border-radius:var(--e3-r-xl);padding:var(--e3-3) var(--e3-4) var(--e3-4)!important;margin:0 0 var(--e3-3)!important;color:var(--e3-tx)}
+.h2-day{display:flex;align-items:center;justify-content:space-between;margin:0 0 var(--e3-2)}
+.h2-dlabel{font:600 var(--e3-t-md)/1 var(--e3-font);color:var(--e3-tx);letter-spacing:0}
+.h2-dbtn{appearance:none;-webkit-appearance:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--e3-s2);color:var(--e3-mu);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .09s ease-out}
+.h2-dbtn:active{transform:scale(.92)}
+.h2-dbtn:disabled{opacity:.3;cursor:default}
+.h2-dbtn .h2-ic{width:18px;height:18px;stroke-width:2}
+.h2-stage{display:grid;grid-template-columns:minmax(0,1fr) 196px minmax(0,1fr);align-items:center;column-gap:2px}
+.h2-arc{position:relative;width:196px}
+.h2-arc>svg{display:block;width:100%;height:auto;overflow:visible}
+.h2-track,.h2-fill{fill:none;stroke-width:14;stroke-linecap:round}
+.h2-track{stroke:var(--e3-s3);stroke-dasharray:75 100}
+.h2-fill{stroke:var(--e3-acc);stroke-dasharray:0 100;transition:stroke-dasharray .9s var(--e3-ease),stroke .3s,stroke-opacity .2s}
+.h2-gauge.is-over-any .h2-fill{stroke:#f2a65a}
+.h2-mid{position:absolute;left:14%;right:14%;top:57%;transform:translateY(-52%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.h2-mlab{font:500 var(--e3-t-sm)/1 var(--e3-font);color:var(--e3-mu)}
+.h2-mnum{font:700 40px/1.05 var(--e3-font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--e3-tx);white-space:nowrap}
+.h2-msub{font:500 var(--e3-t-xs)/1.2 var(--e3-font);color:var(--e3-mu);white-space:nowrap}
+html.ev3 body:not(#e3x) #dashboard .h2-gauge.is-over .h2-mnum,html.ev3 body:not(#e3x) #dashboard .h2-gauge.is-over .h2-mlab{color:#f2a65a!important}
+.h2-side{display:flex;flex-direction:column;gap:3px;margin-top:6px;min-width:0}
+.h2-l{align-items:flex-start}.h2-r{align-items:flex-end}
+.h2-side small{font:500 var(--e3-t-sm)/1 var(--e3-font);color:var(--e3-mu)}
+.h2-side b{font:600 20px/1.1 var(--e3-font);font-variant-numeric:tabular-nums;color:var(--e3-tx);white-space:nowrap}
+.h2-seg{display:flex;width:max-content;margin:var(--e3-3) auto 0;padding:3px;border-radius:999px;background:var(--e3-s2)}
+.h2-seg button{appearance:none;-webkit-appearance:none;min-width:84px;height:34px;border:0;border-radius:999px;background:none;color:var(--e3-mu);font:600 var(--e3-t-sm)/1 var(--e3-font);padding:0 16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .09s ease-out}
+.h2-seg button.on{background:var(--e3-line2);color:var(--e3-tx)}
+.h2-seg button:active{transform:scale(.96)}
+@media (max-width:375px){.h2-stage{grid-template-columns:minmax(0,1fr) 176px minmax(0,1fr)}.h2-arc{width:176px}.h2-mnum{font-size:36px}.h2-side b{font-size:18px}}
+
+/* macros */
+html.ev3 body:not(#e3x) #dashboard>#e3Macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3-2);margin:0 0 var(--e3-5)!important;padding:0!important;background:none!important}
+.h2-mac{background:var(--e3-s1);border-radius:var(--e3-r);padding:10px 12px 12px;min-width:0}
+.h2-mac span{display:block;font:500 var(--e3-t-xs)/1 var(--e3-font);color:var(--e3-mu);margin-bottom:6px}
+html.ev3 body:not(#e3x) #dashboard .h2-mac b{display:block;font:600 14px/1.1 var(--e3-font);font-variant-numeric:tabular-nums;white-space:nowrap;margin-bottom:8px;color:var(--e3-tx)}
+html.ev3 body:not(#e3x) #dashboard .h2-mac b small{font:500 var(--e3-t-xs)/1 var(--e3-font);color:var(--e3-mu)!important}
+.h2-bar{display:block;height:4px;border-radius:2px;background:var(--e3-s3);overflow:hidden}
+.h2-bar u{display:block;height:100%;border-radius:2px;text-decoration:none;background:var(--e3-acc);transition:width .7s var(--e3-ease)}
+.h2-mac.p u{background:var(--e3-p)}.h2-mac.c u{background:var(--e3-c)}.h2-mac.f u{background:var(--e3-f)}
+html.ev3 body:not(#e3x) #dashboard .h2-mac.over u{background:#f2a65a}
+html.ev3 body:not(#e3x) #dashboard .h2-mac.over span{color:#f2a65a!important}
+
+/* meals */
+html.ev3 body:not(#e3x) #dashboard>#e3Meals{margin:0 0 var(--e3-5)!important;padding:0!important;background:none!important}
+.h2-mhead{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px var(--e3-3)}
+html.ev3 body:not(#e3x) #dashboard .h2-mhead h2{font:600 var(--e3-t-lg)/1.2 var(--e3-font)!important;margin:0!important}
+.h2-mlist{display:grid;gap:var(--e3-2)}
+.h2-meal{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:var(--e3-3);min-height:68px;padding:var(--e3-3) var(--e3-3) var(--e3-3) var(--e3-3);border-radius:var(--e3-r-lg);background:var(--e3-s1);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s ease-out,background-color .09s ease-out}
+.h2-meal:active{background:var(--e3-s2);transform:scale(.985)}
+.h2-meal:focus-visible{outline:2px solid var(--e3-acc);outline-offset:2px}
+.h2-mico{width:40px;height:40px;border-radius:50%;background:var(--e3-s2);color:var(--e3-mu);display:grid;place-items:center}
+.h2-meal.has .h2-mico{color:var(--e3-acc);background:var(--e3-acc-soft)}
+.h2-mico .h2-ic{width:22px;height:22px}
+.h2-mtx{min-width:0;display:flex;flex-direction:column;gap:3px}
+html.ev3 body:not(#e3x) #dashboard .h2-mtx b{font:600 var(--e3-t-lg)/1.15 var(--e3-font)}
+html.ev3 body:not(#e3x) #dashboard .h2-mtx small{font:400 var(--e3-t-sm)/1.25 var(--e3-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.h2-mkcal{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+html.ev3 body:not(#e3x) #dashboard .h2-mkcal b{font:600 var(--e3-t-lg)/1 var(--e3-font);font-variant-numeric:tabular-nums}
+html.ev3 body:not(#e3x) #dashboard .h2-mkcal small{font:500 var(--e3-t-xs)/1 var(--e3-font)}
+.h2-add{grid-column:4;appearance:none;-webkit-appearance:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--e3-line2);background:var(--e3-s2);color:var(--e3-acc);display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .09s ease-out}
+.h2-add:active{transform:scale(.9)}
+.h2-add .h2-ic{width:20px;height:20px;stroke-width:2}
+.h2-add:focus-visible{outline:2px solid var(--e3-acc);outline-offset:2px}
+
+/* first-day task: slim banner above the gauge */
+html.ev3 body:not(#e3x) #dashboard>#e3Task{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e3-2);padding:var(--e3-2) var(--e3-3)!important;margin:0 0 var(--e3-3)!important;border-radius:var(--e3-r)!important}
+html.ev3 body:not(#e3x) #dashboard>#e3Task .e3-row .grow small:not(.e3-k){display:none}
+html.ev3 body:not(#e3x) #dashboard>#e3Task .e3-row .grow b{font-size:var(--e3-t-md)!important}
+html.ev3 body:not(#e3x) #dashboard>#e3Task .e3-btn.block{width:auto;min-height:34px;padding:0 14px;font-size:var(--e3-t-sm);margin:0}
+html.ev3 body:not(#e3x) #dashboard>#e3Task .e3-row{gap:var(--e3-2)}
+
+@media (prefers-reduced-motion:reduce){.h2-fill,.h2-bar u,.h2-meal,.h2-add,.h2-seg button,.h2-dbtn{transition:none!important}}
