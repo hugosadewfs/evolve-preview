@@ -3,7 +3,7 @@
 function restoreHomeMacros32(){
  const box=document.querySelector('#dashboard .v30-macros');if(!box)return;
  const target=Number(state.target)||0,proteinTarget=Number(state.proteinTarget)||0;
- const carbTarget=target?Math.round(target*.5/4):0,fatTarget=target?Math.round(target*.28/9):0;
+ const carbTarget=Number(state.carbsTarget||state.carbTarget)||(target?Math.round(target*.5/4):0),fatTarget=Number(state.fatTarget)||(target?Math.round(target*.28/9):0);
  const language=state.appLanguage==='auto'?(navigator.language||'en').slice(0,2):(state.appLanguage||'en');
  const labels=language==='sv'?['Protein','Kolhydrater','Fett']:['Protein','Carbs','Fat'],ofWord=language==='sv'?'av':'of';
  const item=(label,value,goal,key)=>'<div class="v32-macro"><div class="v32-macro-top"><span>'+label+'</span><b>'+value+' <small>'+ofWord+' '+(goal||'—')+' g</small></b></div><div class="v32-track"><i class="'+key+'" style="width:'+(goal?Math.min(100,value/goal*100):0)+'%"></i></div></div>';
