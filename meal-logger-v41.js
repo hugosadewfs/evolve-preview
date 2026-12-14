@@ -120,6 +120,8 @@ window.v41SaveManual=()=>{const name=$('#v41Name').value.trim(),q=num($('#v41Ser
 window.v41Photo=()=>{if(window.EvolvTestVersion===57){const meal=activeMeal;close();window.openFoodPhoto?.(meal)}else{close();setTimeout(()=>window.openFoodPhoto?.(),190)}};
 window.v41Scan=()=>{const meal=activeMeal;close();setTimeout(()=>window.openBarcodeScanner?.(meal),190)};
 window.v41Open=open;
+/* v330: read-only access for the redesigned logger (logger-v330.js). Same database, calc and barcode/Open Food Facts retention. */
+window.EvolvMealLoggerV41=Object.freeze({allFoods,calc,retainProduct,onlineFoods,canon});
 const oldOpen=window.v38OpenFood;
 window.v38OpenFood=function(meal,index,value){if(Number.isInteger(index))return oldOpen(meal,index,value);open(meal||currentMeal(),value||iso())};
 window.v30OpenMeal=meal=>open(meal||currentMeal());

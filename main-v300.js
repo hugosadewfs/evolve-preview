@@ -50,7 +50,8 @@ function gate(){doc.documentElement.classList.toggle('ev3',doc.body?.dataset.mod
 function weights(s){
   return (Array.isArray(s?.weightHistory)?s.weightHistory:[]).map(e=>Array.isArray(e)?{d:String(e[0]),v:Number(e[1])}:{d:String(e?.date||''),v:Number(e?.value??e?.kg)}).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d)&&e.v>20&&e.v<400).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 }
-function trend(list){let t=null;return list.map(e=>{t=t==null?e.v:t+0.25*(e.v-t);return{...e,t}})}
+/* v330: one trend definition for Hem and Framsteg (time-aware EMA in progress-math-v330.js); fallback = the old per-entry EMA */
+function trend(list){const M=root.EvolvProgressMath;if(M){const map=new Map(M.trendSeries(list.map(e=>[e.d,e.v])).map(p=>[p.d,p.t]));return list.map(e=>({...e,t:map.get(e.d)??e.v}))}let t=null;return list.map(e=>{t=t==null?e.v:t+0.25*(e.v-t);return{...e,t}})}
 
 /* ---------- Home cards ---------- */
 function weekHTML(s){
@@ -72,7 +73,7 @@ function weekHTML(s){
   const cols=days.map(d=>'<div class="e3-day'+(d.today?' today':'')+(d.future?' future':'')+(d.train?' train':'')+'" title="'+esc(d.label+': '+num(d.eaten)+' av '+num(d.target)+' kcal')+'"><div class="e3-col"><i style="--v:'+(d.eaten/max).toFixed(3)+'"></i>'+(d.target?'<u style="--t:'+(d.target/max*100).toFixed(1)+'%"></u>':'')+'</div><b>'+d.label+'</b><em></em></div>').join('');
   return '<div class="e3-head"><h2>Veckan</h2><span>'+(avg?'Snitt '+num(avg)+' kcal':'Inget loggat än')+'</span></div><div class="e3-week" role="img" aria-label="Kalorier per dag den här veckan">'+cols+'</div><div class="e3-legend"><span><i></i>Mål</span><span><i class="dot"></i>Träningsdag</span></div>';
 }
-const MORE='<div class="e3-more"><span>Se all utveckling</span>'+icon.chev+'</div>';
+const MORE='<div class="e3-more"><span>Se framsteg</span>'+icon.chev+'</div>';
 function weightHTML(s){
   const list=trend(weights(s));
   if(list.length<2){
@@ -126,7 +127,7 @@ function renderHome(){
   const hero=dash.querySelector('.v30-hero');if(!hero)return;
   let week=doc.getElementById('e3Week'),wt=doc.getElementById('e3Weight'),nx=doc.getElementById('e3Next');
   if(!week){week=card('e3Week','e3-weekcard','')}
-  if(!wt){wt=card('e3Weight','e3-weightcard e3-tap','');wt.setAttribute('role','button');wt.tabIndex=0;wt.setAttribute('aria-label','Öppna vikt i Utveckling')}
+  if(!wt){wt=card('e3Weight','e3-weightcard e3-tap','');wt.setAttribute('role','button');wt.tabIndex=0;wt.setAttribute('aria-label','Öppna vikttrend i Framsteg')}
   if(!nx){nx=card('e3Next','e3-nextcard e3-tap','');nx.setAttribute('role','button');nx.tabIndex=0}
   const meals=dash.querySelector('.v38-meals');
   // older modules re-append their own nodes every frame, so never reorder: append once, CSS flex "order" sets the visual order
@@ -138,7 +139,7 @@ function renderHome(){
     let em=ring.querySelector('.e3-left');const txt=tgt?(eaten<=tgt?num(tgt-eaten)+' kvar':num(eaten-tgt)+' över'):'';
     if(txt){if(!em){em=doc.createElement('em');em.className='e3-left';ring.append(em)}if(em.textContent!==txt)em.textContent=txt}else if(em)em.remove()}
 }
-function openWeigh(){try{if(typeof root.v30WeightModal==='function'){root.v30WeightModal();return}}catch(e){}try{root.go?.('progress')}catch(e){}}
+function openWeigh(){try{if(root.EvolvProgressV330?.weigh){root.EvolvProgressV330.weigh();return}}catch(e){}try{if(typeof root.v30WeightModal==='function'){root.v30WeightModal();return}}catch(e){}try{root.go?.('progress')}catch(e){}}
 
 /* ---------- Training: recovery entry (recovery left the tab bar) ---------- */
 function renderTraining(){

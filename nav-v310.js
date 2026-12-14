@@ -1,5 +1,5 @@
 /* Evolve navigation v310: Lifesum-style tab bar + quick-add, profile avatar in headers.
- * - Own <nav id="e3Tabs"> (Hem, Kost, [+], Träning, Coach). The legacy .tabs bar stays in the DOM (go() still toggles it) but is hidden in dark mode.
+ * - Own <nav id="e3Tabs"> (Hem, Framsteg, [+], Träning, Coach). v330: Framsteg (#progress) replaced Kost; the old #nutrition screen is still reachable via go('nutrition'). The legacy .tabs bar stays in the DOM (go() still toggles it) but is hidden in dark mode.
  * - Custom 24px icon set, 1.75 stroke, round caps/joins. Outline = inactive, filled = active.
  * - "+" opens a blurred quick-add overlay. Every action is wired to an existing global function; actions without one are hidden.
  * - Profile avatar (+ progress icon on Home) sit in the header of the five main screens.
@@ -19,6 +19,7 @@ const P={
   home:{b:'<path class="b" d="M4 11 11.1 4.6a1.3 1.3 0 0 1 1.8 0L20 11v8a1.5 1.5 0 0 1-1.5 1.5H15v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5H5.5A1.5 1.5 0 0 1 4 19z"/>',d:''},
   food:{b:'<path class="b" d="M12 8.4c-1.5-1-3.4-1.3-4.9-.6C4.9 8.8 3.8 11.5 4.3 14.2c.5 3 2.5 6.3 4.7 6.3 1.1 0 1.8-.6 3-.6s1.9.6 3 .6c2.2 0 4.2-3.3 4.7-6.3.5-2.7-.6-5.4-2.8-6.4-1.5-.7-3.4-.4-4.9.6z"/>',s:'<path class="s" d="M12 8.4c0-2 1-3.6 2.8-4.5"/>'},
   train:{b:'<rect class="b" x="4.8" y="6.5" width="3.6" height="11" rx="1.4"/><rect class="b" x="15.6" y="6.5" width="3.6" height="11" rx="1.4"/>',s:'<path class="s" d="M8.4 12h7.2M2.5 9.8v4.4M21.5 9.8v4.4"/>'},
+  chart:{b:'<rect class="b" x="4" y="12.5" width="4.2" height="7.5" rx="1.4"/><rect class="b" x="9.9" y="8" width="4.2" height="12" rx="1.4"/><rect class="b" x="15.8" y="4" width="4.2" height="16" rx="1.4"/>',d:''},
   coach:{b:'<path class="b" d="M6.5 4h11A3.5 3.5 0 0 1 21 7.5v6a3.5 3.5 0 0 1-3.5 3.5H12l-4 3.4a.5.5 0 0 1-.8-.4V17h-.7A3.5 3.5 0 0 1 3 13.5v-6A3.5 3.5 0 0 1 6.5 4z"/>',d:'<path class="d" d="M12 7.2c.3 2.1 1.2 3 3.3 3.3-2.1.3-3 1.2-3.3 3.3-.3-2.1-1.2-3-3.3-3.3C10.8 10.2 11.7 9.3 12 7.2z"/>'}
 };
 const svg=(inner,cls)=>'<svg class="e3-ic '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+inner+'</svg>';
@@ -42,7 +43,7 @@ const fn=name=>typeof root[name]==='function'?root[name]:null;
 function haptic(kind){try{const H=root.Capacitor?.Plugins?.Haptics;if(H){if(kind==='sel'&&H.selectionChanged){H.selectionChanged();return}H.impact?.({style:kind==='heavy'?'MEDIUM':'LIGHT'});return}root.navigator?.vibrate?.(kind==='sel'?6:10)}catch(e){}}
 const reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const activeScreen=()=>doc.querySelector('.screen.active')?.id||'';
-const TABS=[['dashboard','Hem','home'],['nutrition','Kost','food'],null,['training','Träning','train'],['coach','Coach','coach']];
+const TABS=[['dashboard','Hem','home'],['progress','Framsteg','chart'],null,['training','Träning','train'],['coach','Coach','coach']];
 const MAIN=['dashboard','nutrition','training','coach','progress'];
 
 /* ---------- tab bar ---------- */
@@ -74,8 +75,8 @@ function actions(){
   const meal=fn('v30OpenMeal')||fn('showFoodModal');
   if(meal)out.push({k:'apple',label:'Logga mat',run:()=>meal()});
   const scan=fn('openBarcodeScanner');
-  if(scan)out.push({k:'barcode',label:'Skanna streckkod',run:()=>{try{root.go?.('nutrition')}catch(e){}scan()}});
-  const weigh=fn('v30WeightModal');
+  if(scan)out.push({k:'barcode',label:'Skanna streckkod',run:()=>scan()});
+  const weigh=root.EvolvProgressV330?.weigh||fn('v30WeightModal');
   if(weigh)out.push({k:'scale',label:'Vikt',run:()=>weigh()});
   const water=fn('v38Water')||fn('v30Water')||fn('updateWaterV17');
   if(water)out.push({k:'drop',label:'Vatten',sub:'+1 glas',run:()=>water(250)});
@@ -126,11 +127,10 @@ function renderHeaders(){
     const wantChart=id==='dashboard';
     if(!acts){acts=doc.createElement('div');acts.className='e3-acts';head.append(acts)}
     const sig=(wantChart?'c':'')+'|'+ini;
-    if(acts.__sig!==sig){acts.__sig=sig;acts.innerHTML=(wantChart?'<button type="button" class="e3-iconbtn" data-e4="progress" aria-label="Utveckling">'+line('chart')+'</button>':'')+avatarHTML()}
+    if(acts.__sig!==sig){acts.__sig=sig;acts.innerHTML=(wantChart?'<button type="button" class="e3-iconbtn" data-e4="progress" aria-label="Framsteg">'+line('chart')+'</button>':'')+avatarHTML()}
   });
-  /* Utveckling is no longer a tab: give it a way back */
-  const pn=doc.querySelector('#progress>.nav-title');
-  if(pn&&!pn.querySelector('.e3-back')){const b=doc.createElement('button');b.type='button';b.className='e3-back';b.dataset.e4='back';b.innerHTML=line('back')+'Hem';pn.prepend(b)}
+  /* v330: Framsteg (#progress) is a tab again, so it has no back button */
+  doc.querySelector('#progress>.nav-title>.e3-back')?.remove();
 }
 let from='dashboard';
 function remember(){const c=activeScreen();if(c&&c!=='profile'&&c!=='auth')from=c==='recovery'?'training':c}
@@ -144,7 +144,7 @@ doc.addEventListener('click',e=>{
 /* profile: back returns to where you came from */
 doc.addEventListener('click',e=>{
   const b=e.target.closest('#profile>.nav-title .text-btn');if(!b)return;
-  e.preventDefault();e.stopImmediatePropagation();root.go?.(from&&from!=='progress'?from:'dashboard')
+  e.preventDefault();e.stopImmediatePropagation();root.go?.(from||'dashboard')
 },true);
 
 /* ---------- wiring ---------- */

@@ -83,7 +83,7 @@
     if(!Number.isFinite(value)||value<25||value>400)return null;
     return[date,round(value,1),uniqueId(id,'weight',seen),note].filter(value=>value!==undefined);
   }
-  const measurementLimits=Object.freeze({waist:[20,300],arm:[10,100],chest:[30,300]});
+  const measurementLimits=Object.freeze({waist:[20,300],arm:[10,100],chest:[30,300],hip:[40,250],thigh:[20,150]}); /* hip + thigh added in v330 (Framsteg) */
   const measurementTypes=Object.freeze(Object.keys(measurementLimits));
   const metricLimits={sleep:[0,24],steps:[0,100000],...measurementLimits};
   const recoveryGroups=Object.freeze(['chest','back','shoulders','biceps','triceps','quads','hamstrings','glutes','calves','core']);
