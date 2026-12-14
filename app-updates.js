@@ -3,7 +3,7 @@
   if (window.EvolvUpdates) return;
   const current = document.querySelector('meta[name="evolv-release"]')?.content;
   if (!/^[a-f0-9]{20}$/.test(current || '')) return;
-  const endpoint = '/test-v110.html';
+  const endpoint = new URL('test-v110.html', location.href.split(/[?#]/)[0].replace(/[^/]*$/, '')).pathname; // relative to the page's folder (works under a subpath like GitHub Pages)
   const interval = 5 * 60 * 1000;
   let candidate = null, dismissed = null, pending = null, lastCheck = 0;
   let status = 'idle', detail = '', applying = false, storageFailed = false;
