@@ -1,0 +1,13 @@
+/* Evolve navigation v340: tab bar scrub highlight (DESIGN-RULES.md §14). Dark mode only. */
+html.ev3 .e3-tabs{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.e3-scrub-pill{position:absolute;left:0;top:5px;height:46px;border-radius:14px;background:var(--e3-acc-soft);opacity:0;pointer-events:none;transition:transform .12s cubic-bezier(.32,.72,0,1),opacity .12s ease-out,width .12s ease-out;z-index:0}
+.e3-tabs.is-scrub .e3-scrub-pill{opacity:1}
+.e3-tabs .e3-tab{position:relative;z-index:1}
+.e3-tabs.is-scrub .e3-tab.on:not(.scrub-on){color:var(--e3-mu)}
+.e3-tabs.is-scrub .e3-tab.on:not(.scrub-on) .e3-ic.o{display:block}
+.e3-tabs.is-scrub .e3-tab.on:not(.scrub-on) .e3-ic.f{display:none}
+.e3-tabs.is-scrub .e3-tab.scrub-on{color:var(--e3-acc)}
+.e3-tabs.is-scrub .e3-tab.scrub-on .e3-ic.o{display:none}
+.e3-tabs.is-scrub .e3-tab.scrub-on .e3-ic.f{display:block}
+.e3-tabs.is-scrub .e3-tab.scrub-on .e3-ti{transform:scale(1.12);transition:transform .12s ease-out}
+@media (prefers-reduced-motion:reduce){.e3-scrub-pill,.e3-tabs.is-scrub .e3-tab.scrub-on .e3-ti{transition:none}}

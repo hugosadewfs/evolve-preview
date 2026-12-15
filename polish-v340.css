@@ -1,0 +1,16 @@
+/* Evolve polish v340 (dark mode only): consistency fixes found in the design pass. See DESIGN-RULES.md §16. */
+/* First-day task card: an older dashboard rule made the card a flex row, squeezing the title to one letter per line on narrow phones */
+html.ev3 body:not(#e3x) #dashboard #e3Task{display:block!important}
+html.ev3 body:not(#e3x) #e3Task .e3-row{display:flex!important;align-items:flex-start;gap:12px}
+html.ev3 body:not(#e3x) #e3Task .e3-row .grow{flex:1 1 auto;min-width:0}
+html.ev3 body:not(#e3x) #e3Task .grow>b,html.ev3 body:not(#e3x) #e3Task .grow>small{display:block;white-space:normal;word-break:normal;overflow-wrap:break-word}
+html.ev3 body:not(#e3x) #e3Task .e3-check,html.ev3 body:not(#e3x) #e3Task .e3-x{flex:none}
+html.ev3 body:not(#e3x) #e3Task .e3-btn.block{position:static!important;display:flex!important;width:100%!important;max-width:none!important;min-height:48px;align-items:center!important;justify-content:center!important;margin:14px 0 0!important;transform:none!important}
+html.ev3 body:not(#e3x) #e3Task .grow>small:not(.e3-k){display:block!important;margin-top:2px;color:var(--e3-mu)}
+html.ev3 body:not(#e3x) #e3Task .e3-check{width:44px!important;height:44px!important;min-width:44px}
+html.ev3 body:not(#e3x) #recovery .card{border-radius:var(--e3-r-lg)!important}
+html.ev3 body:not(#e3x) #recovery details>summary{min-height:48px;display:flex;align-items:center;font-weight:600}
+html.ev3 body:not(#e3x) :is(.e3-tap,.e3-card[role=button]):active{transform:scale(.98);transition:transform .15s ease-out}
+
+/* Logger search: old global input rules painted a lighter box inside the rounded field */
+html.ev3 .e33-search input,html.ev3 .e33-search input:focus,html.ev3 .e33-search input:focus-visible{background:transparent!important;box-shadow:none!important;border:0!important;outline:none!important}
